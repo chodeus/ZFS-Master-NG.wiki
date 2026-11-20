@@ -19,7 +19,7 @@ The datasets below this one follow the same schedule, unless they have their own
 
 ## Replication
 
-Copies go into a dataset on this server that you choose, called **Copy Under**.
+Copies go into a dataset on this server that you choose, called **Copy Under**. For copies on another server, see [Copies on another server](#copies-on-another-server).
 
 1. Make the dataset for the copies in another pool, such as `backup`: on the **Main** tab, use **Create Dataset** on that pool.
 2. On the dataset you want copied, open **Actions** and choose **Schedules**.
@@ -43,7 +43,8 @@ The other server must run ZFS Master NG too.
 1. On the other server, open **Settings** and follow the steps in the help of **Accept Replicas Into**. They take you through adding that server here, under **Add A Server**, and pressing **Test**.
 2. Choose what to copy:
    - Every dataset: under **Replicate Every Dataset**, choose the server under **Server**, fill in **Copy Under**, choose how often, and press **Save**.
-   - One dataset: use **Replicate** with **Repeat** (see [Replicate repeats](#replicate-repeats)).
+   - A dataset and those below it: on the dataset, open **Actions**, **Schedules**. Under **Replication**, choose how often, choose the server under **Server**, fill in **Copy Under**, and press **Save**.
+   - One dataset only: use **Replicate** with **Repeat** (see [Replicate repeats](#replicate-repeats)).
 
 - On the other server, copies go inside the dataset it keeps for this server's copies.
 - If Copy Under isn't there yet, the first run makes it, as an empty dataset that is read-only and not mounted.
