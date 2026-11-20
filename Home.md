@@ -1,1 +1,9 @@
-Welcome to the ZFS-Master-NG wiki!
+ZFS Master NG shows your ZFS pools, datasets and snapshots on Unraid's **Main** tab. Each dataset row has an **Actions** menu.
+
+## Guides
+
+- [Schedules](Schedules): take snapshots and make copies on a schedule, and choose how many to keep.
+
+## Settings
+
+Open **Settings**, then **ZFS Master NG** under User Utilities. Each setting has its own help: turn help on with the **?** at the top right of the page.

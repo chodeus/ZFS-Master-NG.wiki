@@ -1,0 +1,136 @@
+ZFS Master NG can take snapshots of your datasets and make copies of them on a schedule. Times are in this server's time zone.
+
+| To schedule | Go to |
+|---|---|
+| Every dataset | **Settings**: **Snapshot Every Dataset**, **Replicate Every Dataset** |
+| One dataset and the datasets below it | **Main** tab: **Actions**, **Schedules** |
+| One copy to one place | **Main** tab: **Actions**, **Replicate**, then **Repeat** |
+
+**Settings** lists every schedule under **Schedules**.
+
+## Snapshots
+
+1. On the **Main** tab, open the dataset's **Actions** menu and choose **Schedules**.
+2. Under **Snapshots**, choose **Every hour**, or **On days of the week**. For days, tick the days and set **Starts at**.
+3. Optional: fill in **Snapshots to keep** (see [Snapshots to keep](#snapshots-to-keep)). Empty keeps all.
+4. Press **Save**. The answer says what the dataset takes now.
+
+The datasets below this one follow the same schedule, unless they have their own.
+
+## Replication
+
+Copies go into a dataset on this server that you choose, called **Copy Under**.
+
+1. Make the dataset for the copies in another pool, such as `backup`: on the **Main** tab, use **Create Dataset** on that pool.
+2. On the dataset you want copied, open **Actions** and choose **Schedules**.
+3. Under **Replication**, choose **Every hour**, or **On days of the week**.
+4. In **Copy Under**, type the name of the dataset from step 1, such as `backup`.
+5. Optional: fill in **Snapshots to keep** and **Copy Keeps**.
+6. Press **Save**.
+
+What you get:
+
+- Each copy has its dataset's full name under Copy Under: `tank/data` goes to `backup/tank/data`.
+- Copies are read-only and not mounted, so nothing changes them between runs.
+- The first run sends the whole dataset. Later runs send only the changes.
+- Copy Under must already exist. If it doesn't, Save says so.
+- A run leaves out every dataset in the pool that holds Copy Under. That's why step 1 uses another pool.
+
+## Copies on another server
+
+The other server must run ZFS Master NG too.
+
+1. On the other server, open **Settings** and follow the steps in the help of **Accept Replicas Into**. They take you through adding that server here, under **Add A Server**, and pressing **Test**.
+2. Choose what to copy:
+   - Every dataset: under **Replicate Every Dataset**, choose the server under **Server**, fill in **Copy Under**, choose how often, and press **Save**.
+   - One dataset: use **Replicate** with **Repeat** (see [Replicate repeats](#replicate-repeats)).
+
+- On the other server, copies go inside the dataset it keeps for this server's copies.
+- If Copy Under isn't there yet, the first run makes it, as an empty dataset that is read-only and not mounted.
+- The other server's **Keep Replicas** setting decides which snapshots its copies keep. Empty keeps all.
+
+## Default and None
+
+**Snapshots** and **Replication** each start on **Default**.
+
+- **Default**: the dataset follows the nearest dataset above it that has its own schedule. If none has one, it follows **Snapshot Every Dataset** or **Replicate Every Dataset** in Settings. The dialog shows what Default follows now.
+- **None**: no scheduled snapshots, or no scheduled copies, for this dataset. The datasets below it follow None too, unless they have their own. A repeat set in **Replicate** still runs.
+- To go back to Default, choose **Default** and press **Save**. You can also press **Remove** beside the schedule in Settings.
+
+## Snapshots to keep
+
+After each run, only the snapshots this rule keeps stay. Type a number, periods, or both:
+
+| You type | It keeps |
+|---|---|
+| `24` | the newest 24 |
+| `7d` | the newest of each of the last 7 days that has one |
+| `4w` | the newest of each of the last 4 weeks that has one (weeks start on Monday) |
+| `12m` | the newest of each of the last 12 months that has one |
+| `24 7d 4w 12m` | every snapshot that any of these keeps |
+| (empty) | every snapshot |
+
+You can also use `h` for hours and `y` for years.
+
+- For **Snapshots**, the rule counts only the snapshots that snapshot schedules took.
+- For **Replication**, it counts the snapshots taken for copies under the same Copy Under, whichever schedule took them.
+- Snapshots you make by hand are never removed, except from a copy by **Copy Keeps**.
+- A snapshot that is held or cloned always stays.
+- A run removes up to 50 snapshots. The next runs remove the rest.
+- Example: a repeat on Mon, Wed and Fri with `6` keeps two weeks.
+
+## Copy Keeps
+
+For a copy on this server: which snapshots the copy keeps.
+
+| You type | The copy keeps |
+|---|---|
+| (empty) | the same as its dataset: what **Snapshots to keep** removes there, it removes from the copy too |
+| `all` | every snapshot |
+| rules, such as `30d 12m` | what these rules keep (see [Snapshots to keep](#snapshots-to-keep)) |
+
+- Rules count every snapshot in the copy, including ones sent by hand. The newest snapshot, and the one just sent, always stay.
+- With rules, a copy can keep more snapshots than its dataset, or fewer.
+- If you empty Copy Keeps later, the snapshots in the copy whose dataset no longer has them stay.
+- Copies on another server have no Copy Keeps: that server's **Keep Replicas** decides.
+
+## Datasets left out
+
+A schedule never takes or copies these datasets:
+
+- read-only datasets, such as copies received here
+- datasets mounted `legacy`, such as Docker's image layers
+- datasets with Sanoid or Syncoid snapshots (`autosnap_`, `syncoid_`)
+
+Schedules won't save a new schedule on one of these. A dataset below it can still have its own.
+
+**Replicate Every Dataset** also leaves out:
+
+- the datasets in the pool it copies into on this server
+- a dataset whose own **Replicate** repeat already makes that same copy
+- a dataset whose name is too long for the bookmark its copy keeps (over about 70 characters under `backup`)
+
+## Replicate repeats
+
+A repeat copies one dataset to one place on a schedule. Each run takes a new snapshot and sends the changes since the last one.
+
+1. On the **Main** tab, open the dataset's **Actions** menu and choose **Replicate**.
+2. Under **Server**, choose **This server** or a server you added in Settings.
+3. Under **Copy goes to**, type where the copy goes:
+   - on this server: a dataset name, such as `backup/data`
+   - on another server: a name only, such as `data`. It goes inside the dataset that server keeps for this server's copies.
+4. Under **Repeat**, choose **Every hour**, or **On days of the week** and set the days and **Starts at**.
+5. Optional: fill in **Snapshots to keep**, and **Copy Keeps** for a copy on this server.
+6. Press **Replicate**. It runs now, then on its schedule.
+
+- **Every hour** runs at a minute of its own. The answer, and Settings, show which.
+- To change what a repeat keeps, press **Change Keep** under it in Settings.
+- If a run finds its copy gone, it doesn't send the dataset again. Replicate once by hand to make a new copy.
+- With **Once**, it copies one snapshot now. A bookmark keeps the next copy small, even after that snapshot is deleted.
+
+## Notifications and the log
+
+- The first run with a problem sends a notification.
+- After that, problems go to the log only, `/var/log/zfs.master.log`, until a run works again.
+- The run that works again sends a notification that says so.
+- A run waits up to 55 minutes for another copy of the same dataset to finish. If it still can't start, it is skipped, and that counts as a problem.
