@@ -100,7 +100,7 @@ A schedule never takes or copies these datasets:
 
 - read-only datasets, such as copies received here
 - datasets mounted `legacy`, such as Docker's image layers
-- datasets with Sanoid or Syncoid snapshots (`autosnap_`, `syncoid_`)
+- datasets with Sanoid or Syncoid snapshots (`autosnap_`, `syncoid_`). If your **Snapshots Prefix** starts the same way, see its help in Settings.
 
 Schedules won't save a new schedule on one of these. A dataset below it can still have its own.
 
@@ -124,6 +124,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 6. Press **Replicate**. It runs now, then on its schedule.
 
 - **Every hour** runs at a minute of its own. The answer, and Settings, show which.
+- **Snapshots to keep** starts with the second run: the first run removes nothing.
 - To change what a repeat keeps, press **Change Keep** under it in Settings.
 - If a run finds its copy gone, it doesn't send the dataset again. Replicate once by hand to make a new copy.
 - With **Once**, it copies one snapshot now. A bookmark keeps the next copy small, even after that snapshot is deleted.
