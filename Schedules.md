@@ -97,13 +97,13 @@ For a copy on this server: which snapshots the copy keeps.
 
 ## Datasets left out
 
-A schedule never takes or copies these datasets:
+A schedule or **Replicate** repeat never takes or copies these datasets:
 
-- read-only datasets, such as copies received here
-- datasets mounted `legacy`, such as Docker's image layers
-- datasets with Sanoid or Syncoid snapshots (`autosnap_`, `syncoid_`). If your **Snapshots Prefix** starts the same way, see its help in Settings.
+- [Read Only](Warnings#read-only) datasets, such as copies received here
+- datasets [mounted `legacy`](Warnings#mounted-legacy), such as Docker's image layers
+- datasets with [Sanoid or Syncoid snapshots](Warnings#sanoid-or-syncoid-snapshots) (`autosnap_`, `syncoid_`)
 
-Schedules won't save a new schedule on one of these. A dataset below it can still have its own.
+Schedules and Replicate show a warning for one of these, and won't save a new schedule or repeat on it. **Once** in Replicate still copies it. A dataset below it can still have its own.
 
 **Replicate Every Dataset** also leaves out:
 
@@ -128,6 +128,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 - **Snapshots to keep** starts with the second run: the first run removes nothing.
 - To change what a repeat keeps, press **Change Keep** under it in Settings.
 - If a run finds its copy gone, it doesn't send the dataset again. Replicate once by hand to make a new copy.
+- A repeat on a dataset that is now [left out](#datasets-left-out) doesn't run. Its notification says why. Remove the repeat in Settings.
 - With **Once**, it copies one snapshot now. A bookmark keeps the next copy small, even after that snapshot is deleted.
 
 ## Notifications and the log

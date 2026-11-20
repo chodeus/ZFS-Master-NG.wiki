@@ -3,6 +3,7 @@ ZFS Master NG shows your ZFS pools, datasets and snapshots on Unraid's **Main** 
 ## Guides
 
 - [Schedules](Schedules): take snapshots and make copies on a schedule, and choose how many to keep.
+- [Warnings](Warnings): what each warning in a dialog means, and what to do.
 
 ## Settings
 
