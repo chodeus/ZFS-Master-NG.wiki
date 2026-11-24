@@ -138,7 +138,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 - **Every hour** runs at a minute of its own. The answer, and Settings, show which.
 - **Snapshots to keep** starts with the second run: the first run removes nothing.
 - To change what a repeat keeps, press **Change Keep** under it in Settings.
-- If a run finds its copy gone, it sends the whole dataset again only when **If the copy is gone, make it again** was ticked. On this server, it also makes any missing dataset between the pool and the copy, empty, read-only and not mounted, to hold the copy. Without the tick, replicate once by hand to make a new copy.
+- If a run finds its copy gone, it sends the whole dataset again only when **If the copy is gone, make it again** was ticked. On this server, it also makes any missing dataset between the pool and the copy, empty, read-only and not mounted, to hold the copy. Without the tick, replicate once by hand to make a new copy. A run knows the copy was there from the bookmarks earlier runs left on the dataset. If those were removed too, it sends the whole dataset, as a first run does.
 - To tick or untick **If the copy is gone, make it again** later, remove the repeat in Settings and add it again.
 - A repeat on a dataset that is now [left out](#datasets-left-out) doesn't run. Its notification says why. Remove the repeat in Settings.
 - With **Once**, it copies one snapshot now. A bookmark keeps the next copy small, even after that snapshot is deleted.
