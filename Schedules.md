@@ -119,7 +119,7 @@ Schedules and Replicate show a warning for one of these, and won't save a new sc
 - A `*` at the end matches every name that starts with the text before it: `backup_*` matches `backup_daily` and `backup_old`.
 - The datasets below a matched one are left out too, unless one has a schedule of its own (**Actions**, **Schedules** in the Main tab).
 - The snapshots taken before stay. The copies made before stay too, and are no longer updated.
-- A rename in the Main tab can move a dataset into or out of Leave Out, such as renaming `cache/appdata` to `cache/apps`. Its scheduled snapshots and copies then stop or start, and the rename says so. A copy it has is renamed with it.
+- A rename in the Main tab can move a dataset into or out of Leave Out, such as renaming `cache/appdata` to `cache/apps`. The rename then says that Leave Out leaves it out, or no longer does. A copy it has is renamed with it.
 - When it can read every dataset, **Save** says how many datasets it leaves out, and names any entry that matches no dataset. When a run takes snapshots or makes copies, its line in the log says how many it left out.
 
 ## Replicate repeats
