@@ -54,7 +54,7 @@ The other server must run ZFS Master NG too.
 
 **Snapshots** and **Replication** each start on **Default**.
 
-- **Default**: the dataset follows the nearest dataset above it that has its own schedule. If none has one, it follows **Snapshot Every Dataset** or **Replicate Every Dataset** in Settings. The dialog shows what Default follows now.
+- **Default**: the dataset follows the nearest dataset above it that has its own schedule. If none has one, it follows **Snapshot Every Dataset** or **Replicate Every Dataset** in Settings. The dialog shows what Default follows now, and says when that one leaves the dataset out by [Leave Out](#leave-out).
 - **None**: no scheduled snapshots, or no scheduled copies, for this dataset. The datasets below it follow None too, unless they have their own. A repeat set in **Replicate** still runs.
 - To go back to Default, choose **Default** and press **Save**. You can also press **Remove** beside the schedule in Settings.
 
@@ -110,6 +110,17 @@ Schedules and Replicate show a warning for one of these, and won't save a new sc
 - the datasets in the pool it copies into on this server
 - a dataset whose own **Replicate** repeat already makes that same copy
 - a dataset whose name is too long for the bookmark its copy keeps (over about 70 characters under `backup`)
+
+### Leave Out
+
+**Snapshot Every Dataset** and **Replicate Every Dataset** each have a **Leave Out** field in Settings. Type the names of the datasets to leave out, split by commas, such as `appdata, backup_*`.
+
+- Each name matches a dataset at the top of a pool, such as `cache/appdata`, in every pool. A dataset deeper down with that name, such as `cache/media/appdata`, is not matched. A pool's own dataset is never matched.
+- A `*` at the end matches every name that starts with the text before it: `backup_*` matches `backup_daily` and `backup_old`.
+- The datasets below a matched one are left out too, unless one has a schedule of its own (**Actions**, **Schedules** in the Main tab).
+- The snapshots taken before stay. The copies made before stay too, and are no longer updated.
+- A rename in the Main tab can move a dataset into or out of Leave Out, such as renaming `cache/appdata` to `cache/apps`. Its scheduled snapshots and copies then stop or start, and the rename says so. A copy it has is renamed with it.
+- When it can read every dataset, **Save** says how many datasets it leaves out, and names any entry that matches no dataset. When a run takes snapshots or makes copies, its line in the log says how many it left out.
 
 ## Replicate repeats
 
