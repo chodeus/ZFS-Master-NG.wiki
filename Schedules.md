@@ -131,6 +131,20 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 - A repeat on a dataset that is now [left out](#datasets-left-out) doesn't run. Its notification says why. Remove the repeat in Settings.
 - With **Once**, it copies one snapshot now. A bookmark keeps the next copy small, even after that snapshot is deleted.
 
+## Encrypted datasets
+
+For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is made:
+
+- **Raw** (the default): the copy stays encrypted with this dataset's key. Its data stays secret where it lands, and it is sent even when the key isn't loaded here. To read the copy there, load this key there.
+- **Decrypted**: the copy is plain, or it takes the key of the encrypted dataset it goes into. The key must be loaded here, and also there when the copy goes inside an encrypted dataset.
+
+- A copy that is already there is updated the way it was made, whatever Send says, because ZFS takes nothing else into it. To change it, replicate to a new name.
+- ZFS Master NG marks each copy it receives decrypted with the property `zfs.master:raw=off`. A copy that another tool sent decrypted into an encrypted dataset has no mark, so it is sent raw, and ZFS refuses that. To update it, run `zfs set zfs.master:raw=off <copy>` there once.
+- A run that stopped part-way carries on the way it went.
+- A repeat keeps the choice for a run that has to make the copy again.
+- Schedules and Replicate Every Dataset make each new copy raw.
+- A server that runs an older ZFS Master NG can't mark a copy, so Decrypted makes no new copy there: update the plugin there, or pick Raw. A copy already there goes as Send says: keep Raw for a copy this plugin made.
+
 ## Notifications and the log
 
 - The first run with a problem sends a notification.
