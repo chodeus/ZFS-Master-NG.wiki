@@ -56,7 +56,7 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What to do:**
 
-- Under **Snapshot**, pick that snapshot or a newer one, or **Take one now**.
+- Under **Snapshot**, pick a snapshot newer than that one, or **Take one now**.
 - *You want the copy to go back to the older snapshot, and it is on this server:* tick **Replace a copy that no longer matches**. The copy is renamed and the older snapshot is sent in full.
 
 ### The name is taken
@@ -80,7 +80,7 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 ### A stopped replication that can't carry on
 
-**What it means:** a run into this copy stopped part-way, and ZFS can't carry it on, for example because the snapshot it was sending was deleted. The notification gives ZFS's reason.
+**What it means:** a run into this copy stopped part-way, and it can't carry on, for example because the snapshot it was sending was deleted, or because its name is too long for ZFS Master NG's bookmark. A scheduled copy's notification gives the reason.
 
 **What to do:** discard it. On the server that holds the copy, open the terminal (the **>_** button in Unraid's top bar) and run `zfs receive -A <the copy's name>`. Then run Replicate again. It sends the changes since the copy's newest snapshot, or everything when the run that stopped was the copy's first.
 
