@@ -11,7 +11,7 @@ ZFS Master NG can take snapshots of your datasets and make copies of them on a s
 ## Snapshots
 
 1. On the **Main** tab, open the dataset's **Actions** menu and choose **Schedules**.
-2. Under **Snapshots**, choose **Every hour**, or **On days of the week**. For days, tick the days and set **Starts at**.
+2. Under **Snapshots**, choose **Every hour**, **On days of the week** or **Custom (cron)**. For days, tick the days and set **Starts at**. For Custom, type a **Cron line** (see [Custom times](#custom-times)).
 3. Optional: fill in **Snapshots to keep** (see [Snapshots to keep](#snapshots-to-keep)). Empty keeps all.
 4. Press **Save**. The answer says what the dataset takes now.
 
@@ -23,7 +23,7 @@ Copies go into a dataset on this server that you choose, called **Copy Under**. 
 
 1. Make the dataset for the copies in another pool, such as `backup`: on the **Main** tab, use **Create Dataset** on that pool.
 2. On the dataset you want copied, open **Actions** and choose **Schedules**.
-3. Under **Replication**, choose **Every hour**, or **On days of the week**.
+3. Under **Replication**, choose **Every hour**, **On days of the week** or **Custom (cron)**.
 4. In **Copy Under**, type the name of the dataset from step 1, such as `backup`.
 5. Optional: fill in **Snapshots to keep** and **Copy Keeps**.
 6. Press **Save**.
@@ -57,6 +57,33 @@ The other server must run ZFS Master NG too.
 - **Default**: the dataset follows the nearest dataset above it that has its own schedule. If none has one, it follows **Snapshot Every Dataset** or **Replicate Every Dataset** in Settings. The dialog shows what Default follows now, and says when that one leaves the dataset out by [Leave Out](#leave-out).
 - **None**: no scheduled snapshots, or no scheduled copies, for this dataset. The datasets below it follow None too, unless they have their own. A repeat set in **Replicate** still runs.
 - To go back to Default, choose **Default** and press **Save**. You can also press **Remove** beside the schedule in Settings.
+
+## Custom times
+
+**Custom (cron)** runs a schedule at the times of a cron line, like the Custom schedule in the User Scripts plugin. Times are in this server's time zone. A cron line has five fields, split by spaces:
+
+| Field | Values |
+|---|---|
+| minute | 0 to 59 |
+| hour | 0 to 23 |
+| day of the month | 1 to 31 |
+| month | 1 to 12, or jan to dec |
+| day of the week | 0 to 7 (0 and 7 are Sunday), or sun to sat |
+
+In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15` or `0-30/10` takes every 15th or every 10th value.
+
+| Cron line | Runs |
+|---|---|
+| `*/15 * * * *` | every 15 minutes |
+| `0 */6 * * *` | every 6 hours, at 00:00, 06:00, 12:00 and 18:00 |
+| `30 2 * * 1-5` | at 02:30, Monday to Friday |
+| `0 3 1 * *` | at 03:00 on the 1st of each month |
+| `0 4 1 1,7 *` | at 04:00 on 1 January and 1 July |
+
+- Set the day of the month or the day of the week, and leave the other `*`. Unraid's cron runs a line that sets both at other times, or never, so Save refuses it.
+- Save also refuses `@hourly`, `@daily` and the like: on Unraid they don't run at a set time. Give the five fields.
+- A step in the day of the month counts from 0, as Unraid's cron does: `*/2` runs on the 2nd, 4th … 30th, and `*/7` on the 7th, 14th, 21st and 28th.
+- Save's answer says when the next run is.
 
 ## Snapshots to keep
 
@@ -131,7 +158,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 3. Under **Copy goes to**, type where the copy goes:
    - on this server: a dataset name, such as `backup/data`
    - on another server: a name only, such as `data`. It goes inside the dataset that server keeps for this server's copies.
-4. Under **Repeat**, choose **Every hour**, or **On days of the week** and set the days and **Starts at**.
+4. Under **Repeat**, choose **Every hour**, **On days of the week** (set the days and **Starts at**) or **Custom (cron)** (type a **Cron line**).
 5. Optional: fill in **Snapshots to keep**, and **Copy Keeps** for a copy on this server. Tick **If the copy is gone, make it again** to have a run send the whole dataset again when it finds the copy gone.
 6. Press **Replicate**. It runs now, then on its schedule.
 
@@ -164,4 +191,4 @@ For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is
 - After that, problems go to the log only, `/var/log/zfs.master.log`, until a run works again.
 - The run that works again sends a notification that says so.
 - A run waits up to 55 minutes for another copy of the same dataset, made by hand or by another schedule, to finish. If it still can't start, it is skipped, and that counts as a problem.
-- If a repeat's run before is still going when its next run is due, that run is skipped and logged. Once the run before has gone on for a day, a skip counts as a problem.
+- If a schedule's run before is still going when its next run is due, that run is skipped and logged. Once the run before has gone on for an hour (snapshots) or a day (copies), a skip counts as a problem.
