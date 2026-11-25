@@ -163,4 +163,5 @@ For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is
 - The first run with a problem sends a notification.
 - After that, problems go to the log only, `/var/log/zfs.master.log`, until a run works again.
 - The run that works again sends a notification that says so.
-- A run waits up to 55 minutes for another copy of the same dataset to finish. If it still can't start, it is skipped, and that counts as a problem.
+- A run waits up to 55 minutes for another copy of the same dataset, made by hand or by another schedule, to finish. If it still can't start, it is skipped, and that counts as a problem.
+- If a repeat's run before is still going when its next run is due, that run is skipped and logged. Once the run before has gone on for a day, a skip counts as a problem.
