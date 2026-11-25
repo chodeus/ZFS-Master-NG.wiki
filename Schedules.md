@@ -11,7 +11,7 @@ ZFS Master NG can take snapshots of your datasets and make copies of them on a s
 ## Snapshots
 
 1. On the **Main** tab, open the dataset's **Actions** menu and choose **Schedules**.
-2. Under **Snapshots**, choose **Every hour**, **On days of the week** or **Custom (cron)**. For days, tick the days and set **Starts at**. For Custom, type a **Cron line** (see [Custom times](#custom-times)).
+2. Under **Snapshots**, choose **Every hour**, **On days of the week**, **Custom (cron)** or **When the array starts**. For days, tick the days and set **Starts at**. For Custom, type a **Cron line** (see [Custom times](#custom-times)).
 3. Optional: fill in **Snapshots to keep** (see [Snapshots to keep](#snapshots-to-keep)). Empty keeps all.
 4. Press **Save**. The answer says what the dataset takes now.
 
@@ -23,7 +23,7 @@ Copies go into a dataset on this server that you choose, called **Copy Under**. 
 
 1. Make the dataset for the copies in another pool, such as `backup`: on the **Main** tab, use **Create Dataset** on that pool.
 2. On the dataset you want copied, open **Actions** and choose **Schedules**.
-3. Under **Replication**, choose **Every hour**, **On days of the week** or **Custom (cron)**.
+3. Under **Replication**, choose **Every hour**, **On days of the week**, **Custom (cron)** or **When the array starts**.
 4. In **Copy Under**, type the name of the dataset from step 1, such as `backup`.
 5. Optional: fill in **Snapshots to keep** and **Copy Keeps**.
 6. Press **Save**.
@@ -84,6 +84,15 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 - Save also refuses `@hourly`, `@daily` and the like: on Unraid they don't run at a set time. Give the five fields.
 - A step in the day of the month counts from 0, as Unraid's cron does: `*/2` runs on the 2nd, 4th … 30th, and `*/7` on the 7th, 14th, 21st and 28th.
 - Save's answer says when the next run is.
+
+## When the array starts
+
+**When the array starts** runs a schedule each time the array starts, once its pools are mounted, like **At Startup of Array** in the User Scripts plugin, but not when it starts in Maintenance mode. If the array starts on its own at boot, that counts too.
+
+- Stopping and starting the array runs it again. (User Scripts' **At First Array Start Only** runs once per boot; here every start counts.)
+- Nothing runs when the array stops. A run then would hold up the stop: a copy still sending keeps its pool busy, and at shutdown Unraid stops waiting after its **Shutdown time-out** (Settings, Disk Settings), so the next boot runs a parity check.
+- Two schedules of one dataset can't both run when the array starts: saving the second says so.
+- It can start in the same minute as another schedule of its dataset, so **Snapshots Pattern** in Settings must have seconds while both are set: saving either one says so.
 
 ## Snapshots to keep
 
@@ -158,7 +167,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 3. Under **Copy goes to**, type where the copy goes:
    - on this server: a dataset name, such as `backup/data`
    - on another server: a name only, such as `data`. It goes inside the dataset that server keeps for this server's copies.
-4. Under **Repeat**, choose **Every hour**, **On days of the week** (set the days and **Starts at**) or **Custom (cron)** (type a **Cron line**).
+4. Under **Repeat**, choose **Every hour**, **On days of the week** (set the days and **Starts at**) or **Custom (cron)** (type a **Cron line**), or **When the array starts**.
 5. Optional: fill in **Snapshots to keep**, and **Copy Keeps** for a copy on this server. Tick **If the copy is gone, make it again** to have a run send the whole dataset again when it finds the copy gone.
 6. Press **Replicate**. It runs now, then on its schedule.
 
