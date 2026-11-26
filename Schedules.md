@@ -182,6 +182,14 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 - A repeat on a dataset that is now [left out](#datasets-left-out) doesn't run. Its notification says why. Remove the repeat in Settings.
 - With **Once**, it copies one snapshot now. A bookmark keeps the next copy small, even after that snapshot is deleted.
 
+## Renames and destroys
+
+- Renaming a dataset moves its schedules and Replicate repeats with it.
+- Its copies under Copy Under on this server are renamed with it where it is safe. The rename says which copies stayed.
+- A copy on another server keeps its old name. The next run sends the dataset there again, in full, under the new name.
+- Nothing is renamed while a copy of the dataset, or of a dataset below it, runs.
+- Destroying a dataset removes its schedules and repeats. Its copies stay.
+
 ## Encrypted datasets
 
 For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is made:
