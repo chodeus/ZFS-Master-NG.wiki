@@ -33,7 +33,7 @@ Scheduled snapshots, scheduled copies and **Replicate** repeats skip these datas
 
 - *Sanoid or Syncoid looks after it:* nothing.
 - *You stopped using them:* delete their old snapshots in **Snapshots Admin**, then set its schedule.
-- *Your **Snapshots Prefix** starts with `autosnap_` or `syncoid_`:* see its help in Settings.
+- *Your **Snapshots Prefix** starts with `autosnap_` or `syncoid_`:* change it in Settings, under **Snapshots**. Then delete the old snapshots with that prefix in **Snapshots Admin**.
 
 ## Replicate
 
@@ -94,7 +94,7 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What it means:** the other server has this server's key, but it doesn't take copies from it. Its **Accept Replicas Into** setting is empty or not valid, or the key's line there names this server in a way it doesn't accept.
 
-**What to do:** on the other server, open ZFS Master NG's Settings and follow the steps under **Accept Replicas Into**. Then, on this server, press **Test** beside that server under **Servers**.
+**What to do:** on the other server, follow the receiver's steps in [Copies between servers](Settings#copies-between-servers). Then, on this server, press **Test** beside that server under **Servers**.
 
 ### The copies' dataset was changed
 
@@ -108,5 +108,5 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What to do:**
 
-- *This server has no key yet:* in ZFS Master NG's Settings, press **Make This Server's Key** under **This Server's Key**. Then follow the steps under **Accept Replicas Into** on the other server.
+- *This server has no key yet:* in ZFS Master NG's Settings, press **Make This Server's Key** under **This Server's Key**. Then follow [Copies between servers](Settings#copies-between-servers).
 - *The key could not be used:* each run reads the key from the flash drive and copies it into memory, and one of those failed. Look in the system log (**Tools > System Log**) for a flash drive or memory error, then run Replicate again.

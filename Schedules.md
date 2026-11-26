@@ -40,7 +40,7 @@ What you get:
 
 The other server must run ZFS Master NG too.
 
-1. On the other server, open **Settings** and follow the steps in the help of **Accept Replicas Into**. They take you through adding that server here, under **Add A Server**, and pressing **Test**.
+1. Follow [Copies between servers](Settings#copies-between-servers). It takes you through **Accept Replicas Into** on the other server, **Add A Server** here, and **Test**.
 2. Choose what to copy:
    - Every dataset: under **Replicate Every Dataset**, choose the server under **Server**, fill in **Copy Under**, choose how often, and press **Save**.
    - A dataset and those below it: on the dataset, open **Actions**, **Schedules**. Under **Replication**, choose how often, choose the server under **Server**, fill in **Copy Under**, and press **Save**.
