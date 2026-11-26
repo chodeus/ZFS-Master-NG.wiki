@@ -147,11 +147,13 @@ Schedules and Replicate show a warning for one of these, and won't save a new sc
 - a dataset whose own **Replicate** repeat already makes that same copy
 - a dataset whose name is too long for the bookmark its copy keeps (over about 70 characters under `backup`)
 
+**Snapshot Every Dataset** and **Replicate Every Dataset** leave out each pool's own dataset, such as `cache`. Files kept in a pool outside its datasets get no scheduled snapshots or copies: **Convert to Dataset** makes such a folder a dataset.
+
 ### Leave Out
 
 **Snapshot Every Dataset** and **Replicate Every Dataset** each have a **Leave Out** field in Settings. Type the names of the datasets to leave out, split by commas, such as `appdata, backup_*`.
 
-- Each name matches a dataset at the top of a pool, such as `cache/appdata`, in every pool. A dataset deeper down with that name, such as `cache/media/appdata`, is not matched. A pool's own dataset is never matched.
+- Each name matches a dataset at the top of a pool, such as `cache/appdata`, in every pool. A dataset deeper down with that name, such as `cache/media/appdata`, is not matched. A pool's own dataset is left out anyway.
 - A `*` at the end matches every name that starts with the text before it: `backup_*` matches `backup_daily` and `backup_old`.
 - The datasets below a matched one are left out too, unless one has a schedule of its own (**Actions**, **Schedules** in the Main tab).
 - The snapshots taken before stay. The copies made before stay too, and are no longer updated.
