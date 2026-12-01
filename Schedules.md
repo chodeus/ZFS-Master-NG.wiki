@@ -182,6 +182,16 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 - A repeat on a dataset that is now [left out](#datasets-left-out) doesn't run. Its notification says why. Remove the repeat in Settings.
 - With **Once**, it copies one snapshot now. A bookmark keeps the next copy small, even after that snapshot is deleted.
 
+## Run Now
+
+**Run Now**, in a schedule's row in Settings, runs that schedule once, now.
+
+- It takes the same snapshots and makes the same copies as a run at its times, and its Keep removes what it no longer keeps.
+- A notification says when it is done. A problem counts as a scheduled run's does, and a run that works clears the count.
+- It doesn't start while a run of the same schedule is still going.
+- It doesn't start in the seconds around a run at its times, of this schedule or of one sharing a dataset with it: try again 10 seconds later.
+- It needs seconds in **Snapshots Pattern**. Without them, a run now could take the snapshot name a scheduled run needs.
+
 ## Renames and destroys
 
 - Renaming a dataset moves its schedules and Replicate repeats with it.
@@ -207,7 +217,7 @@ For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is
 ## Notifications and the log
 
 - The first run with a problem sends a notification.
-- After that, problems go to the log only, `/var/log/zfs.master.log`, until a run works again.
+- After that, problems of runs at its times go to the log only, `/var/log/zfs.master.log`, until a run works again. **Run Now** notifies of each run.
 - The run that works again sends a notification that says so.
 - A run waits up to 55 minutes for another copy of the same dataset, made by hand or by another schedule, to finish. If it still can't start, it is skipped, and that counts as a problem.
 - If a schedule's run before is still going when its next run is due, that run is skipped and logged. Once the run before has gone on for an hour (snapshots) or a day (copies), a skip counts as a problem.
