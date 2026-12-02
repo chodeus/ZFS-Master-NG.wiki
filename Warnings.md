@@ -1,4 +1,4 @@
-Some dialogs show an amber warning: what is true, then what that does. Its **Guide** link opens the section below that explains it.
+Some dialogs show an amber warning: what is true, then what that does. Its **Guide** link opens the section below that explains it. A notification about a problem has a **View** button that opens its section too.
 
 ## Schedules and Replicate
 
@@ -80,9 +80,13 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 ### A stopped replication that can't carry on
 
-**What it means:** a run into this copy stopped part-way, and it can't carry on, for example because the snapshot it was sending was deleted, or because its name is too long for ZFS Master NG's bookmark. A scheduled copy's notification gives the reason.
+**What it means:** a run into this copy stopped part-way, and it can't carry on, or might not. For example, the snapshot it was sending was deleted, or its name is too long for ZFS Master NG's bookmark. A scheduled copy's notification gives the reason.
 
-**What to do:** discard it. On the server that holds the copy, open the terminal (the **>_** button in Unraid's top bar) and run `zfs receive -A <the copy's name>`. Then run Replicate again. It sends the changes since the copy's newest snapshot, or everything when the run that stopped was the copy's first.
+**What to do:**
+
+- *It can't carry on:* discard it. On the server that holds the copy, open the terminal (the **>_** button in Unraid's top bar) and run `zfs receive -A <the copy's name>`. Then run Replicate again. It sends the changes since the copy's newest snapshot, or everything when the run that stopped was the copy's first.
+- *The snapshot it carries on from could not be held:* it can still carry on. Run it again soon, before Keep or a removal by hand takes that snapshot.
+- *Whether it can carry on could not be read:* run it again. If that run says it can't carry on, discard it as above.
 
 ### Names too long
 
@@ -110,3 +114,84 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 - *This server has no key yet:* in ZFS Master NG's Settings, press **Make This Server's Key** under **This Server's Key**. Then follow [Copies between servers](Settings#copies-between-servers).
 - *The key could not be used:* each run reads the key from the flash drive and copies it into memory, and one of those failed. Look in the system log (**Tools > System Log**) for a flash drive or memory error, then run Replicate again.
+
+## Pool alerts
+
+### Pool not imported
+
+**What it means:** Unraid lists this pool, but ZFS did not bring it online when the array started. Nothing on it can be read or written.
+
+**What to do:**
+
+- On the Main tab, check that each of the pool's devices is there.
+- In Tools > System Log, look for lines with `zpool import`.
+- Stop the array, fix any missing device (cable, power), and start the array again.
+
+### Pool has errors
+
+**What it means:** ZFS found read, write or checksum errors on the pool's devices, or the pool is not working normally. The notification's message holds the pool's `zpool status`.
+
+- *has errors:* ZFS repaired what it could. A device may be failing.
+- *DEGRADED:* the pool works, but a device failed or is missing. One more failure can lose data.
+- *FAULTED, UNAVAIL or SUSPENDED:* the pool can't be used.
+
+**What to do:**
+
+- On the Main tab, open the pool to see each device's state.
+- Check the device's cables and its SMART report. Replace a device that is failing.
+- Run a scrub. Once the cause is fixed, `zpool clear <pool>` resets the error counts.
+
+### Snapshots are out of date
+
+**What it means:** these datasets have no snapshot newer than **Dataset Icon Alert Max Days**. Their camera icon on the Main tab is orange. Changes made since their newest snapshot can't be rolled back.
+
+**What to do,** any of:
+
+- Snapshot them on a schedule: **Snapshot Every Dataset** in Settings, or **Schedules** on the dataset.
+- Raise **Dataset Icon Alert Max Days**.
+- Hide datasets that never need snapshots with **Dataset Exclusion Pattern**.
+- Turn **Stale Snapshot Alerts** off.
+
+### Pool health could not be read
+
+**What it means:** `zpool status` or `zfs list` failed, or took more than 2 minutes. This often means a pool is stuck on a failing device. Until a check can read them, new problems are not reported.
+
+**What to do:** look in Tools > System Log for disk errors. The next check tries again. A Resolved notification says when it can read them again.
+
+## Scheduled runs and copies
+
+### Another replication was still running
+
+**What it means:** two replications of one dataset can't run at once. This run waited for the other one, made by hand or by another schedule, while it had time, then stopped. Nothing was sent. The next run tries again.
+
+**What to do:** give the schedules that copy this dataset different times. A first copy of a large dataset can take hours. Let it finish.
+
+### The run before is still going
+
+**What it means:** this schedule's run before has gone on for more than an hour (snapshots) or a day (copies), so this run was skipped. A run this long is often stuck on a pool that hangs, or on a slow link to another server.
+
+**What to do:** look in `/var/log/zfs.master.log` for the run before, and in Tools > System Log for disk errors. If a copy just needs longer, give it a less frequent time.
+
+### No bookmark for the next run
+
+**What it means:** the copy landed, but the bookmark that lets the next run send only the changes was not made. The next run needs this run's snapshot instead.
+
+**What to do:** keep that snapshot until the next run lands. Don't remove it by hand. The next run makes the bookmark again.
+
+### The copy still has the holder mark
+
+**What it means:** the copy replaced an empty dataset that held the copies below it, but that empty dataset's mark could not be taken off. If the copy ever loses all its snapshots, a run could write over it.
+
+**What to do:** open the terminal (the **>_** button in Unraid's top bar) and run `zfs inherit zfs.master:holder <the copy's name>`.
+
+### Keep could not remove a snapshot
+
+**What it means:** Keep, Copy Keeps, or Keep Replicas on the receiving server, tried to remove a snapshot its rules no longer keep, and zfs refused. The snapshot stays and uses space. The next run tries again.
+
+**What to do:** the notification gives zfs's reason. If it keeps failing, remove the snapshot by hand in Snapshots Admin.
+
+### A hold is still on snapshots
+
+**What it means:** a run puts a hold on the snapshots a copy needs, so nothing removes them during the copy. Taking that hold off failed. Those snapshots stay until a run that lands takes it off.
+
+**What to do:** wait for the next run. Or, in Snapshots Admin, press **Release a hold** (the play button) on each one.
