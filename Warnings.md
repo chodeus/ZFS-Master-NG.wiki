@@ -160,6 +160,16 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 ## Scheduled runs and copies
 
+### Scheduled copies
+
+A Replicate Every Dataset run sends one notification for all its datasets. Each part of it has a section:
+
+- *Not copied yet:* [Not copied yet](#not-copied-yet)
+- *Left out, because the names ... are too long:* [Names too long](#names-too-long)
+- *... is gone, so it was not copied:* the dataset was destroyed or renamed during the run. Nothing to do. The next run copies what is there.
+- *Snapshot taken, not sent while a parity operation runs:* [Array checks](Schedules#array-checks)
+- Any other part: its own section below.
+
 ### Another replication was still running
 
 **What it means:** two replications of one dataset can't run at once. This run waited for the other one, made by hand or by another schedule, while it had time, then stopped. Nothing was sent. The next run tries again.
@@ -184,6 +194,12 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What to do:** open the terminal (the **>_** button in Unraid's top bar) and run `zfs inherit zfs.master:holder <the copy's name>`.
 
+### Not copied yet
+
+**What it means:** Replicate Every Dataset copies a dataset only after the dataset above it has a copy there. That copy is missing, often because it failed in the same run.
+
+**What to do:** find the dataset above in the same notification or in `/var/log/zfs.master.log`, and fix its problem. The datasets below follow once it is copied.
+
 ### Keep could not remove a snapshot
 
 **What it means:** Keep, Copy Keeps, or Keep Replicas on the receiving server, tried to remove a snapshot its rules no longer keep, and zfs refused. The snapshot stays and uses space. The next run tries again.
@@ -197,3 +213,22 @@ If it could not read the snapshots, Keep removed none of them this run. The next
 **What it means:** a run puts a hold on the snapshots a copy needs, so nothing removes them during the copy. Taking that hold off failed. Those snapshots stay until a run that lands takes it off.
 
 **What to do:** wait for the next run. Or, in Snapshots Admin, press **Release a hold** (the play button) on each one.
+
+### The schedules file can't be read
+
+**What it means:** `/boot/config/plugins/zfs.master/schedules.json` is not a list of schedules. The flash drive may have failed a read, or the file was changed by hand. No schedule runs until it is fixed or removed.
+
+**What to do,** one of:
+
+- Put back schedules.json from a flash backup.
+- Remove it. That removes every schedule, so set them again in Settings.
+
+### An empty dataset holds the copies below it
+
+**What it means:** the copy goes where ZFS Master NG made an empty dataset to hold the copies of the datasets below this one. zfs can't receive this copy over it when it is encrypted, or when the copy is raw.
+
+**What to do,** one of:
+
+- For a raw copy: pick **Decrypted** under **Send** in Replicate.
+- Copy this dataset somewhere else.
+- Replace the empty dataset. First rename each copy below it you want to keep (`zfs rename`): a destroyed copy loses the snapshots only it has. Then destroy the empty dataset and the rest below it. The next run sends them all. A repeat set in Replicate needs one Replicate by hand first.
