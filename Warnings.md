@@ -162,13 +162,13 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 ### Scheduled copies
 
-A Replicate Every Dataset run sends one notification for all its datasets. Each part of it has a section:
+A Replicate Every Dataset run sends one notification for all its datasets. Its parts:
 
 - *Not copied yet:* [Not copied yet](#not-copied-yet)
 - *Left out, because the names ... are too long:* [Names too long](#names-too-long)
 - *... is gone, so it was not copied:* the dataset was destroyed or renamed during the run. Nothing to do. The next run copies what is there.
 - *Snapshot taken, not sent while a parity operation runs:* [Array checks](Schedules#array-checks)
-- Any other part: its own section below.
+- Any other part: the section below that has its words, if one does.
 
 ### Another replication was still running
 
