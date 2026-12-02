@@ -94,6 +94,17 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 - Two schedules of one dataset can't both run when the array starts: saving the second says so.
 - It can start in the same minute as another schedule of its dataset, so **Snapshots Pattern** in Settings must have seconds while both are set: saving either one says so.
 
+## Array checks
+
+Schedules follow the array as the Main tab shows it.
+
+- While the array is stopped, starting, stopping or in Maintenance mode, no scheduled run starts: Unraid takes the pools away then. Each run left is logged in `/var/log/zfs.master.log`, not notified, and is not a problem. **Run Now** says why it can't start.
+- A **When the array starts** run still goes while the array says Starting.
+- While a Parity-Check, Read-Check, Parity-Sync, Data-Rebuild or Disk-Clear runs, a scheduled copy that reads an array disk, or writes one on this server, takes its snapshot and sends nothing; the log says so. The next run after the check sends its own snapshot, with every change since the last copy. Keep removes the extra snapshots once the first run after the check lands. A paused check holds nothing.
+- An array disk here is one formatted ZFS: Unraid names its pool after the disk, such as disk1.
+- Snapshot schedules go on during a check, and a copy already sending when a check starts carries on. **Replicate** by hand is never held.
+- A copy to another server is held by a check on this server only. While that server's array is stopped, it refuses the copy, and the run counts a problem.
+
 ## Snapshots to keep
 
 After each run, only the snapshots this rule keeps stay. Type a number, periods, or both:
