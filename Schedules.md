@@ -98,7 +98,7 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 
 Schedules follow the array as the Main tab shows it.
 
-- While the array is stopped, starting, stopping or in Maintenance mode, no scheduled run starts: Unraid takes the pools away then. Each run left is logged in `/var/log/zfs.master.log`, not notified, and is not a problem. **Run Now** says why it can't start.
+- While the array is stopped, starting, stopping or in Maintenance mode, no scheduled run starts: Unraid takes the pools away then. Each run left is logged in `/var/log/zfs.master.log`, notified only at **Every run**, and is not a problem. **Run Now** says why it can't start.
 - A **When the array starts** run still goes while the array says Starting.
 - While a Parity-Check, Read-Check, Parity-Sync, Data-Rebuild or Disk-Clear runs, a scheduled copy that reads an array disk, or writes one on this server, takes its snapshot and sends nothing; the log says so. The next run after the check sends its own snapshot, with every change since the last copy. Keep removes the extra snapshots once the first run after the check lands. A paused check holds nothing.
 - An array disk here is one formatted ZFS: Unraid names its pool after the disk, such as disk1.
@@ -235,6 +235,7 @@ For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is
 
 ## Notifications and the log
 
+- **Schedule Notifications** in Settings, Alerts, picks which runs notify: **Problems** (the default: as below, and a copy of one dataset that makes datasets or replaces its copy), **Every run** (each run's result, as Run Now), or **Off** (the log only). **Run Now** notifies each run whatever it says.
 - The first run with a problem sends a notification.
 - After that, problems of runs at its times go to the log only, `/var/log/zfs.master.log`, until a run works again. **Run Now** notifies of each run.
 - The run that works again sends a notification that says so.
