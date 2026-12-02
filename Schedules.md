@@ -192,6 +192,14 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 - It doesn't start in the seconds around a run at its times, of this schedule or of one sharing a dataset with it: try again 10 seconds later.
 - It needs seconds in **Snapshots Pattern**. Without them, a run now could take the snapshot name a scheduled run needs.
 
+## Snapshot notes
+
+A snapshot schedule can have a Note: in Settings for Snapshot Every Dataset, or in the Snapshots part of a dataset's Schedules. Each snapshot it takes gets the note, shown in Snapshots Admin's Note column.
+
+- A dataset with its own schedule gets that schedule's note.
+- A changed note goes on snapshots taken after the change; change older ones in Snapshots Admin.
+- Replicate's snapshots get no note.
+
 ## Renames and destroys
 
 - Renaming a dataset moves its schedules and Replicate repeats with it.
