@@ -188,7 +188,9 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What it means:** Keep, Copy Keeps, or Keep Replicas on the receiving server, tried to remove a snapshot its rules no longer keep, and zfs refused. The snapshot stays and uses space. The next run tries again.
 
-**What to do:** the notification gives zfs's reason. If it keeps failing, remove the snapshot by hand in Snapshots Admin.
+If it could not read the snapshots, Keep removed none of them this run. The next run tries again.
+
+**What to do:** the notification gives zfs's reason. If it keeps failing, remove the snapshot by hand in Snapshots Admin. If a read keeps failing, look in Tools > System Log for disk errors.
 
 ### A hold is still on snapshots
 
