@@ -99,6 +99,7 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 Schedules follow the array as the Main tab shows it.
 
 - While the array is stopped, starting, stopping or in Maintenance mode, no scheduled run starts: Unraid takes the pools away then. Each run left is logged in `/var/log/zfs.master.log`, notified only at **Every run**, and is not a problem. **Run Now** says why it can't start.
+- When the array is told to stop, ZFS Master NG ends its runs so the pools can be released. A copy carries on from where it stopped at its next run.
 - A **When the array starts** run still goes while the array says Starting.
 - While a Parity-Check, Read-Check, Parity-Sync, Data-Rebuild or Disk-Clear runs, a scheduled copy that reads an array disk, or writes one on this server, takes its snapshot and sends nothing; the log says so. The next run after the check sends its own snapshot, with every change since the last copy. Keep removes the extra snapshots once the first run after the check lands. A paused check holds nothing.
 - An array disk here is one formatted ZFS: Unraid names its pool after the disk, such as disk1.
