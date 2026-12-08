@@ -32,8 +32,24 @@ Scheduled snapshots, scheduled copies and **Replicate** repeats skip these datas
 **What to do:**
 
 - *Sanoid or Syncoid looks after it:* nothing.
-- *You stopped using them:* delete their old snapshots in **Snapshots Admin**, then set its schedule.
+- *You stopped using them:* press **Take Over** under this warning in the dataset's **Schedules**. Scheduled snapshots and copies then no longer skip it, or those below it that only their snapshots left out. The old snapshots stay. Copies Syncoid made aren't moved yet: the first scheduled copy sends in full, unless it goes where one of them is.
 - *Your **Snapshots Prefix** starts with `autosnap_` or `syncoid_`:* change it in Settings, under **Snapshots**. Then delete the old snapshots with that prefix in **Snapshots Admin**.
+
+### Sanoid or Syncoid snapshots after Take Over
+
+**What it means:** Sanoid or Syncoid took a snapshot of the dataset after you pressed **Take Over**, so something still runs them.
+
+**Why it is skipped:** as for [Sanoid or Syncoid snapshots](#sanoid-or-syncoid-snapshots) above.
+
+**What to do:** stop it (in User Scripts, set the script to **Schedule Disabled**), then press **Take Over** again.
+
+### Snapshots unread after Take Over
+
+**What it means:** the dataset was taken over, but its snapshots could not be read, so whether Sanoid or Syncoid took one after **Take Over** is not known.
+
+**Why it is skipped:** as for [Sanoid or Syncoid snapshots](#sanoid-or-syncoid-snapshots) above, until its snapshots can be read again.
+
+**What to do:** nothing if it passes: the next run reads them again. If it stays, check the pool in **Main** and the system log.
 
 ## Replicate
 

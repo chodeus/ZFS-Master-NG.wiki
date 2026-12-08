@@ -149,7 +149,7 @@ A schedule or **Replicate** repeat never takes or copies these datasets:
 
 - [Read Only](Warnings#read-only) datasets, such as copies received here
 - datasets [mounted `legacy`](Warnings#mounted-legacy), such as Docker's image layers
-- datasets with [Sanoid or Syncoid snapshots](Warnings#sanoid-or-syncoid-snapshots) (`autosnap_`, `syncoid_`)
+- datasets with [Sanoid or Syncoid snapshots](Warnings#sanoid-or-syncoid-snapshots) (`autosnap_`, `syncoid_`), until you take them over
 
 Schedules and Replicate show a warning for one of these, and won't save a new schedule or repeat on it. **Once** in Replicate still copies it. A dataset below it can still have its own.
 
