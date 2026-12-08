@@ -32,7 +32,7 @@ Scheduled snapshots, scheduled copies and **Replicate** repeats skip these datas
 **What to do:**
 
 - *Sanoid or Syncoid looks after it:* nothing.
-- *You stopped using them:* press **Take Over** under this warning in the dataset's **Schedules**. Scheduled snapshots and copies then no longer skip it, or those below it that only their snapshots left out. The old snapshots stay. Copies Syncoid made aren't moved yet: a scheduled copy sends only the changes onto a copy that still matches this dataset, and in full where there is none.
+- *You stopped using them:* press **Take Over** under this warning in the dataset's **Schedules**. Scheduled snapshots and copies then no longer skip it, or those below it that only their snapshots left out. The old snapshots stay. Copies Syncoid made on this server move to where this dataset's scheduled copies go, so the first sends only the changes; set **Replication** first. The review names any that stay, and why.
 - *Your **Snapshots Prefix** starts with `autosnap_` or `syncoid_`:* change it in Settings, under **Snapshots**. Then delete the old snapshots with that prefix in **Snapshots Admin**.
 
 ### Sanoid or Syncoid snapshots after Take Over
