@@ -210,7 +210,10 @@ A snapshot schedule can have a Note: in Settings for Snapshot Every Dataset, or 
 
 - A dataset with its own schedule gets that schedule's note.
 - A changed note goes on snapshots taken after the change; change older ones in Snapshots Admin.
-- Replicate's snapshots get no note.
+- Snapshots Replicate takes get no note.
+- A snapshot Replicate sends takes its note to the copy, as the note is then. Change it later and the copy keeps the old one.
+- A copy gets only the snapshot each run sends, so a snapshot schedule's notes reach a copy only when you replicate that snapshot by hand.
+- On another server, the copy gets the note once that server runs this version or later.
 
 ## Renames and destroys
 
