@@ -1,0 +1,73 @@
+ZFS Master NG keeps your files in two places: snapshots of the dataset itself, and copies made by **Replication** or **Replicate**. This page shows how to get files back from each.
+
+Words used on this page:
+
+- **Snapshots Admin**: on the **Main** tab, the dataset's **Actions** menu, **Snapshots Admin**. It lists the dataset's snapshots. Each row has buttons: **Browse files in this snapshot**, **Roll back to this snapshot** and **Clone to a new dataset**.
+- **Copy**: a dataset that **Replication** or **Replicate** made, such as `backup/cache/appdata`. A copy is Read Only and not mounted, so nothing changes it between runs.
+- **Destructive Mode**: in **Settings**, **ZFS Master NG**. **Rename**, **Destroy** and **Edit Dataset** need it on.
+
+## A file from a snapshot of the dataset
+
+1. Open the dataset's **Snapshots Admin**.
+2. Press **Browse files in this snapshot** on the snapshot from before the change.
+3. Copy the file back to its folder, with a file manager or at a terminal (`cp -a`).
+
+Each dataset has its own snapshots. If the files are in a dataset below this one, such as one for each container under `appdata`, open that dataset's **Snapshots Admin**.
+
+## A whole dataset from its own snapshot
+
+In the dataset's **Snapshots Admin**, press **Roll back to this snapshot**.
+
+- The dataset goes back to that snapshot. Everything written after it is lost.
+- The snapshots newer than that one are destroyed: this needs **Destructive Mode**.
+- Only that dataset goes back. The datasets below it keep their files: roll back each one you need.
+- Stop the Docker containers and VMs that use the dataset first.
+
+## A file from a copy on this server
+
+A copy isn't mounted, so **Browse files in this snapshot** doesn't show for it.
+
+1. Open the copy's **Snapshots Admin**. Press **Clone to a new dataset** on the snapshot you want.
+2. Give the clone a name in the copy's pool, but outside the copies, such as `backup/restore`. A clone below the copies would be Read Only, as they are.
+3. The clone is a normal dataset, mounted at `/mnt/backup/restore`. Copy the files you need from it.
+4. When you are done, destroy the clone: its **Actions** menu, **Destroy**. Do not use **Promote** on it.
+
+While the clone is there, the copy's runs go on, but that snapshot stays: **Snapshots to keep** can't remove it.
+
+An encrypted copy: on the **Main** tab, its **Actions** menu, **Unlock**, with the passphrase of the dataset it copies. Unlock mounts it, still Read Only, so **Browse files in this snapshot** shows in its **Snapshots Admin**. Press **Lock** when you are done. Runs can add to it while it is unlocked.
+
+## A whole dataset from a copy on this server
+
+Use this when the dataset is gone, or none of its own snapshots is good.
+
+1. Stop the Docker containers and VMs that use the dataset.
+2. On the **Main** tab, open the copy's **Actions** menu and choose **Replicate**.
+3. Under **Snapshot**, choose the snapshot to bring back (not **Take one now**). Under **Server**, choose **This server**. Under **Copy goes to**, type the dataset's name if it is gone, such as `cache/appdata`. If it is still there, type a new name, such as `cache/appdata-restored`. Press **Replicate**.
+4. The new dataset is Read Only and not mounted, as every copy is. Turn **Destructive Mode** on, then on the new dataset choose **Actions**, **Edit Dataset**, **Read Only**, **Off**. Then at a terminal, with the name you typed:
+   ```
+   zfs set canmount=on cache/appdata-restored
+   zfs mount cache/appdata-restored
+   ```
+5. Each dataset below it comes back on its own: do steps 2 to 4 for each one, into the new dataset, such as `cache/appdata-restored/plex`.
+6. Check the files, at `/mnt/cache/appdata-restored`.
+7. If the old dataset is still there, destroy it (**Actions**, **Destroy**). Then rename the new one to the old name (**Actions**, **Rename**: `cache/appdata`). The datasets below it move with it.
+8. Destroying a dataset removes its own schedules. Set them again in its **Schedules**.
+9. Start the containers and VMs again.
+
+The copy stays as it was. If you brought back its newest snapshot, its next run sends only the changes. If you brought back an older one, the copy has snapshots that the dataset no longer has, so its runs stop: see [The copy no longer matches](Warnings#the-copy-no-longer-matches).
+
+## From a copy on another server
+
+The other server keeps each copy inside its **Accept Replicas Into** dataset. It isn't mounted there.
+
+**A file:** on the other server, open the copy's **Snapshots Admin** and press **Clone to a new dataset**. Give the clone a name outside **Accept Replicas Into**, such as `backup/restore`: inside it, a clone can't mount. Then copy the files over the network, and destroy the clone when you are done. For an encrypted copy, **Unlock** it there first.
+
+**A whole dataset:** the key this server uses there can only receive copies, not send them back. So set up the other way too:
+
+1. Follow [Copies between servers](Settings#copies-between-servers) with the servers swapped: this server sets **Accept Replicas Into**, and the other server adds this one under **Add A Server**.
+2. On the other server, open the copy's **Actions**, **Replicate**. Choose the snapshot, **Server**: this server, and a name in **Copy goes to**. Press **Replicate**.
+3. The copy lands here, inside this server's **Accept Replicas Into** dataset. Bring it to its place as in [A whole dataset from a copy on this server](#a-whole-dataset-from-a-copy-on-this-server), from step 2.
+
+## A whole pool
+
+When a pool is lost, make a new pool with the same name. Then bring back each dataset at the top of the pool from its copy, with its own name, as in [A whole dataset from a copy on this server](#a-whole-dataset-from-a-copy-on-this-server), and the datasets below each one.
