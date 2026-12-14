@@ -11,7 +11,7 @@ ZFS Master NG can take snapshots of your datasets and make copies of them on a s
 ## Snapshots
 
 1. On the **Main** tab, open the dataset's **Actions** menu and choose **Schedules**.
-2. Under **Snapshots**, choose **Every hour**, **On days of the week**, **Custom (cron)** or **When the array starts**. For days, tick the days and set **Starts at**. For Custom, type a **Cron line** (see [Custom times](#custom-times)).
+2. Under **Snapshots**, choose **Every hour**, **On days of the week**, **Custom (cron)**, **When the array starts** or **When a script starts it**. For days, tick the days and set **Starts at**. For Custom, type a **Cron line** (see [Custom times](#custom-times)).
 3. Optional: fill in **Snapshots to keep** (see [Snapshots to keep](#snapshots-to-keep)). Empty keeps all.
 4. Press **Save**. The answer says what the dataset takes now.
 
@@ -23,7 +23,7 @@ Copies go into a dataset on this server that you choose, called **Copy Under**. 
 
 1. Make the dataset for the copies in another pool, such as `backup`: on the **Main** tab, use **Create Dataset** on that pool.
 2. On the dataset you want copied, open **Actions** and choose **Schedules**.
-3. Under **Replication**, choose **Every hour**, **On days of the week**, **Custom (cron)** or **When the array starts**.
+3. Under **Replication**, choose **Every hour**, **On days of the week**, **Custom (cron)**, **When the array starts** or **When a script starts it**.
 4. In **Copy Under**, type the name of the dataset from step 1, such as `backup`.
 5. Optional: fill in **Snapshots to keep** and **Copy Keeps**.
 6. Press **Save**.
@@ -93,6 +93,19 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 - Nothing runs when the array stops. A run then would hold up the stop: a copy still sending keeps its pool busy, and at shutdown Unraid stops waiting after its **Shutdown time-out** (Settings, Disk Settings), so the next boot runs a parity check.
 - Two schedules of one dataset can't both run when the array starts: saving the second says so.
 - It can start in the same minute as another schedule of its dataset, so **Snapshots Pattern** in Settings must have seconds while both are set: saving either one says so.
+
+## When a script starts it
+
+**When a script starts it** runs a schedule each time another script asks, such as Appdata Backup's post-run script or a script in the User Scripts plugin. It has no times of its own.
+
+- **Script Line**, in its row in Settings, shows the line to put in the script, such as `/usr/local/emhttp/plugins/zfs.master/scripts/schedule.php call 0a1b2c3d`. The line stays the same while the schedule does, when you change its Repeat or Keep. A schedule removed and made again has a new line.
+- The line returns once the run has started, and the run carries on by itself. It exits 0 when the run started, or 1 when it did not, with the reason on its error output.
+- In Appdata Backup, put the line in a script, make the script executable, and pick it as the **Post-run script** in its Settings. The snapshot is then taken with the containers running, as every scheduled snapshot is.
+- It doesn't start for the reasons **Run Now** doesn't: a run of it still going, or the array not started. A start that fails counts as a problem of the schedule, and is logged.
+- In the seconds when a run of a schedule sharing a dataset takes its snapshot name, it waits 10 seconds and tries once more, so the line can take that much longer to return.
+- It needs seconds in **Snapshots Pattern**: saving it without them says so.
+- Its runs notify as **Schedule Notifications** says, as runs at their times do.
+- A script can start two schedules of one dataset one after the other: each gets its own snapshot name.
 
 ## Array checks
 
@@ -181,7 +194,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 3. Under **Copy goes to**, type where the copy goes:
    - on this server: a dataset name, such as `backup/data`
    - on another server: a name only, such as `data`. It goes inside the dataset that server keeps for this server's copies.
-4. Under **Repeat**, choose **Every hour**, **On days of the week** (set the days and **Starts at**) or **Custom (cron)** (type a **Cron line**), or **When the array starts**.
+4. Under **Repeat**, choose **Every hour**, **On days of the week** (set the days and **Starts at**) or **Custom (cron)** (type a **Cron line**), **When the array starts** or **When a script starts it**.
 5. Optional: fill in **Snapshots to keep**, and **Copy Keeps** for a copy on this server. Tick **If the copy is gone, make it again** to have a run send the whole dataset again when it finds the copy gone.
 6. Press **Replicate**. It runs now, then on its schedule.
 
