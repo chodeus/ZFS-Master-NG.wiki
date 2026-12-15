@@ -120,3 +120,25 @@ After you add a server:
 - If a router between them changes the address (source NAT), that server refuses the key. Then, on that server, set `from=` to the exact address it sees.
 
 To send a copy: on the **Main** tab, open a dataset's **Actions** menu, choose **Replicate** or **Schedules**, and pick the server under **Server**.
+
+## ZFS Hosts
+
+Other ZFS servers that do not run ZFS Master NG, such as TrueNAS, Proxmox or a Linux server. Replicate and Schedules can't send copies to a ZFS host yet: for now you can add one and test it.
+
+To add one:
+
+1. Under **Add A Server**, choose **ZFS host**. Type a name, the host's IP address, its SSH port and the user this server logs in as, then press **Read Host Key**.
+2. On the host, run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. If it prints the same `SHA256:` fingerprint, tick the box and press **Add**. If not, something else answers at that address: do not add it.
+3. Under **ZFS Hosts**, this server now shows one line under the host's name. Add it to that user's SSH authorized keys on the host (usually `~/.ssh/authorized_keys`).
+
+The line has `restrict` and `from="..."`, as a server's line has (see [Servers](#servers)), but no `command=`. So the key can run any command as that user on the host.
+
+**Test** logs in as that user and reads how zfs runs there:
+
+- as root;
+- through sudo, when `sudo -n zfs version` works without a password;
+- else as the user itself. Then give the user `zfs allow` with `create,mount,receive,readonly,canmount,volmode,userprop,destroy,rename` on each dataset copies go into. Test shows what `sudo -n zfs version` said.
+
+The host needs OpenZFS 2.0 or later. Test reads it from `zfs version`, and takes the lower of the tools' and the kernel module's version.
+
+The user's login shell must be sh, bash or zsh. Its startup files (such as `~/.bashrc`) must print nothing when SSH runs a command.
