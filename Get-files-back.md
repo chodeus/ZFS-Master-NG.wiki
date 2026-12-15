@@ -68,6 +68,14 @@ The other server keeps each copy inside its **Accept Replicas Into** dataset. It
 2. On the other server, open the copy's **Actions**, **Replicate**. Choose the snapshot, **Server**: this server, and a name in **Copy goes to**. Press **Replicate**.
 3. The copy lands here, inside this server's **Accept Replicas Into** dataset. Bring it to its place as in [A whole dataset from a copy on this server](#a-whole-dataset-from-a-copy-on-this-server), from step 2.
 
+## From a copy on a ZFS host
+
+The copy is not mounted on the host. There, as root:
+
+1. Run `zfs mount backup/data`, with the copy's name. It mounts read-only, at the folder `zfs get mountpoint backup/data` shows. For an encrypted copy sent raw, run `zfs load-key backup/data` first.
+2. Copy the files you need over the network.
+3. Run `zfs unmount backup/data`.
+
 ## A whole pool
 
 When a pool is lost, make a new pool with the same name. Then bring back each dataset at the top of the pool from its copy, with its own name, as in [A whole dataset from a copy on this server](#a-whole-dataset-from-a-copy-on-this-server), and the datasets below each one.

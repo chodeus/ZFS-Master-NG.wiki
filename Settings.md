@@ -123,7 +123,7 @@ To send a copy: on the **Main** tab, open a dataset's **Actions** menu, choose *
 
 ## ZFS Hosts
 
-Other ZFS servers that do not run ZFS Master NG, such as TrueNAS, Proxmox or a Linux server. Replicate and Schedules can't send copies to a ZFS host yet: for now you can add one and test it.
+Other ZFS servers that do not run ZFS Master NG, such as TrueNAS, Proxmox or a Linux server, to send copies to. Replicate sends a copy to one with **Once**; repeats and Schedules can't send to a ZFS host yet.
 
 To add one:
 
@@ -142,3 +142,14 @@ The line has `restrict` and `from="..."`, as a server's line has (see [Servers](
 The host needs OpenZFS 2.0 or later. Test reads it from `zfs version`, and takes the lower of the tools' and the kernel module's version.
 
 The user's login shell must be sh, bash or zsh. Its startup files (such as `~/.bashrc`) must print nothing when SSH runs a command.
+
+To send a copy to one:
+
+1. On the **Main** tab, open the dataset's **Actions** menu and choose **Replicate**.
+2. Under **Server**, choose the host.
+3. Under **Copy goes to**, type the copy's full dataset name on the host, such as `backup/data`. The dataset it goes inside (here `backup`) must exist there.
+4. Leave **Repeat** at **Once**, and press **Replicate**.
+
+The copy is read-only and not mounted on the host (`canmount=noauto`; a volume's copy has `volmode=none`), so nothing changes it between replications. After each copy, this server reads those settings back. A user on `zfs allow` that lacks one of the permissions still gets the copy, but without that setting. The notification then names the `zfs allow` and `zfs set` lines to run on the host.
+
+When the host has `zstd`, the stream goes compressed, as it does to a server.
