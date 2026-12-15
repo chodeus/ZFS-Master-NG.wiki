@@ -38,17 +38,17 @@ What you get:
 
 ## Copies on another server
 
-The other server must run ZFS Master NG too.
+Another server with ZFS Master NG, or a ZFS host: another ZFS server without it (see [ZFS Hosts](Settings#zfs-hosts)).
 
-1. Follow [Copies between servers](Settings#copies-between-servers). It takes you through **Accept Replicas Into** on the other server, **Add A Server** here, and **Test**.
+1. Follow [Copies between servers](Settings#copies-between-servers). It takes you through **Accept Replicas Into** on the other server, **Add A Server** here, and **Test**. For a ZFS host, add it under [ZFS Hosts](Settings#zfs-hosts) and press **Test**.
 2. Choose what to copy:
    - Every dataset: under **Replicate Every Dataset**, choose the server under **Server**, fill in **Copy Under**, choose how often, and press **Save**.
    - A dataset and those below it: on the dataset, open **Actions**, **Schedules**. Under **Replication**, choose how often, choose the server under **Server**, fill in **Copy Under**, and press **Save**.
    - One dataset only: use **Replicate** with **Repeat** (see [Replicate repeats](#replicate-repeats)).
 
-- On the other server, copies go inside the dataset it keeps for this server's copies.
-- If Copy Under isn't there yet, the first run makes it, as an empty dataset that is read-only and not mounted.
-- The other server's **Keep Replicas** setting decides which snapshots its copies keep. Empty keeps all.
+- On a server with ZFS Master NG, copies go inside the dataset it keeps for this server's copies. If Copy Under isn't there yet, the first run makes it, as an empty dataset that is read-only and not mounted. Its **Keep Replicas** setting decides which snapshots its copies keep. Empty keeps all.
+- On a ZFS host, Copy Under is a dataset there by its full name, such as `backup`, and must exist: make it first. **Copy Keeps** decides which snapshots its copies keep, as on this server.
+- On either, a run makes any missing dataset between Copy Under and a copy, empty, read-only and not mounted, to hold it.
 
 ## Default and None
 
@@ -202,7 +202,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 - **Every hour** runs at a minute of its own. The answer, and Settings, show which.
 - **Snapshots to keep** starts with the second run: the first run removes nothing.
 - To change what a repeat keeps, press **Change Keep** in its row in Settings.
-- If a run finds its copy gone, it sends the whole dataset again only when **If the copy is gone, make it again** was ticked. On this server, it also makes any missing dataset between the pool and the copy, empty, read-only and not mounted, to hold the copy. On a ZFS host, the dataset it goes inside must still exist. Without the tick, replicate once by hand to make a new copy. A run knows the copy was there from the bookmarks earlier runs left on the dataset. If those were removed too, it sends the whole dataset, as a first run does.
+- If a run finds its copy gone, it sends the whole dataset again only when **If the copy is gone, make it again** was ticked. On this server, it also makes any missing dataset between the pool and the copy, empty, read-only and not mounted, to hold the copy. On a ZFS host it makes them there too. Without the tick, replicate once by hand to make a new copy. A run knows the copy was there from the bookmarks earlier runs left on the dataset. If those were removed too, it sends the whole dataset, as a first run does.
 - To tick or untick **If the copy is gone, make it again** or **Replace a copy that no longer matches** later, remove the repeat in Settings and add it again.
 - If the copy no longer matches the dataset (its newest snapshot isn't on the dataset, or it holds a newer one than the run sends), the run stops and says so. Tick **Replace a copy that no longer matches**, for a copy on this server, to have the run rename the old copy instead to its name followed by `_replaced_` and the date and time, and then send the whole dataset. This works with **Once** too. Only a read-only copy is replaced, and only when it is not mounted, has no dataset below it (such as another dataset's copy), and does not have the name a schedule gives another dataset's copy. The old copy is never removed: the notification names it, so you can destroy it when you no longer need it. If the send fails and leaves nothing at the copy's name, the old copy gets its name back.
 - A repeat on a dataset that is now [left out](#datasets-left-out) doesn't run. Its notification says why. Remove the repeat in Settings.
@@ -233,7 +233,7 @@ A snapshot schedule can have a Note: in Settings for Snapshot Every Dataset, or 
 
 - Renaming a dataset moves its schedules and Replicate repeats with it.
 - Its copies under Copy Under on this server are renamed with it where it is safe. The rename says which copies stayed.
-- A copy on another server keeps its old name. The next run sends the dataset there again, in full, under the new name.
+- A copy on another server or a ZFS host keeps its old name. The next run sends the dataset there again, in full, under the new name.
 - Nothing is renamed while a copy of the dataset, or of a dataset below it, runs.
 - Destroying a dataset removes its schedules and repeats. Its copies stay.
 

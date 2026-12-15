@@ -123,7 +123,7 @@ To send a copy: on the **Main** tab, open a dataset's **Actions** menu, choose *
 
 ## ZFS Hosts
 
-Other ZFS servers that do not run ZFS Master NG, such as TrueNAS, Proxmox or a Linux server, to send copies to. Replicate sends copies to one, once or as a repeat; Copy Under in Schedules can't send to a ZFS host yet.
+Other ZFS servers that do not run ZFS Master NG, such as TrueNAS, Proxmox or a Linux server, to send copies to. Replicate sends copies to one, once or as a repeat, and Schedules send copies under a dataset there ([Copies on another server](Schedules#copies-on-another-server)).
 
 To add one:
 
