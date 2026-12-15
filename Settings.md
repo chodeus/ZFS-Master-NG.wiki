@@ -123,7 +123,7 @@ To send a copy: on the **Main** tab, open a dataset's **Actions** menu, choose *
 
 ## ZFS Hosts
 
-Other ZFS servers that do not run ZFS Master NG, such as TrueNAS, Proxmox or a Linux server, to send copies to. Replicate sends a copy to one with **Once**; repeats and Schedules can't send to a ZFS host yet.
+Other ZFS servers that do not run ZFS Master NG, such as TrueNAS, Proxmox or a Linux server, to send copies to. Replicate sends copies to one, once or as a repeat; Copy Under in Schedules can't send to a ZFS host yet.
 
 To add one:
 
@@ -148,8 +148,10 @@ To send a copy to one:
 1. On the **Main** tab, open the dataset's **Actions** menu and choose **Replicate**.
 2. Under **Server**, choose the host.
 3. Under **Copy goes to**, type the copy's full dataset name on the host, such as `backup/data`. The dataset it goes inside (here `backup`) must exist there.
-4. Leave **Repeat** at **Once**, and press **Replicate**.
+4. Under **Repeat**, leave **Once**, or choose a repeat and fill in its **Snapshots to keep** and **Copy Keeps** (see [Replicate repeats](Schedules#replicate-repeats)). Press **Replicate**.
 
 The copy is read-only and not mounted on the host (`canmount=noauto`; a volume's copy has `volmode=none`), so nothing changes it between replications. After each copy, this server reads those settings back. A user on `zfs allow` that lacks one of the permissions still gets the copy, but without that setting. The notification then names the `zfs allow` and `zfs set` lines to run on the host.
+
+A repeat's copy on a host keeps what its **Copy Keeps** says, as a copy on this server does: this server removes those snapshots there.
 
 When the host has `zstd`, the stream goes compressed, as it does to a server.

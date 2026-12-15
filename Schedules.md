@@ -143,7 +143,7 @@ You can also use `h` for hours and `y` for years.
 
 ## Copy Keeps
 
-For a copy on this server: which snapshots the copy keeps.
+For a copy on this server or a ZFS host: which snapshots the copy keeps.
 
 | You type | The copy keeps |
 |---|---|
@@ -154,7 +154,7 @@ For a copy on this server: which snapshots the copy keeps.
 - Rules count every snapshot in the copy, including ones sent by hand. The newest snapshot, and the one just sent, always stay.
 - With rules, a copy can keep more snapshots than its dataset, or fewer.
 - If you empty Copy Keeps later, the snapshots in the copy whose dataset no longer has them stay.
-- Copies on another server have no Copy Keeps: that server's **Keep Replicas** decides.
+- Copies on another server with ZFS Master NG have no Copy Keeps: that server's **Keep Replicas** decides.
 
 ## Datasets left out
 
@@ -190,18 +190,19 @@ Schedules and Replicate show a warning for one of these, and won't save a new sc
 A repeat copies one dataset to one place on a schedule. Each run takes a new snapshot and sends the changes since the last one.
 
 1. On the **Main** tab, open the dataset's **Actions** menu and choose **Replicate**.
-2. Under **Server**, choose **This server** or a server you added in Settings.
+2. Under **Server**, choose **This server**, a server you added in Settings, or a ZFS host.
 3. Under **Copy goes to**, type where the copy goes:
    - on this server: a dataset name, such as `backup/data`
    - on another server: a name only, such as `data`. It goes inside the dataset that server keeps for this server's copies.
+   - on a ZFS host: a dataset name there, such as `backup/data`. The dataset it goes inside must exist there.
 4. Under **Repeat**, choose **Every hour**, **On days of the week** (set the days and **Starts at**) or **Custom (cron)** (type a **Cron line**), **When the array starts** or **When a script starts it**.
-5. Optional: fill in **Snapshots to keep**, and **Copy Keeps** for a copy on this server. Tick **If the copy is gone, make it again** to have a run send the whole dataset again when it finds the copy gone.
+5. Optional: fill in **Snapshots to keep**, and **Copy Keeps** for a copy on this server or a ZFS host. Tick **If the copy is gone, make it again** to have a run send the whole dataset again when it finds the copy gone.
 6. Press **Replicate**. It runs now, then on its schedule.
 
 - **Every hour** runs at a minute of its own. The answer, and Settings, show which.
 - **Snapshots to keep** starts with the second run: the first run removes nothing.
 - To change what a repeat keeps, press **Change Keep** in its row in Settings.
-- If a run finds its copy gone, it sends the whole dataset again only when **If the copy is gone, make it again** was ticked. On this server, it also makes any missing dataset between the pool and the copy, empty, read-only and not mounted, to hold the copy. Without the tick, replicate once by hand to make a new copy. A run knows the copy was there from the bookmarks earlier runs left on the dataset. If those were removed too, it sends the whole dataset, as a first run does.
+- If a run finds its copy gone, it sends the whole dataset again only when **If the copy is gone, make it again** was ticked. On this server, it also makes any missing dataset between the pool and the copy, empty, read-only and not mounted, to hold the copy. On a ZFS host, the dataset it goes inside must still exist. Without the tick, replicate once by hand to make a new copy. A run knows the copy was there from the bookmarks earlier runs left on the dataset. If those were removed too, it sends the whole dataset, as a first run does.
 - To tick or untick **If the copy is gone, make it again** or **Replace a copy that no longer matches** later, remove the repeat in Settings and add it again.
 - If the copy no longer matches the dataset (its newest snapshot isn't on the dataset, or it holds a newer one than the run sends), the run stops and says so. Tick **Replace a copy that no longer matches**, for a copy on this server, to have the run rename the old copy instead to its name followed by `_replaced_` and the date and time, and then send the whole dataset. This works with **Once** too. Only a read-only copy is replaced, and only when it is not mounted, has no dataset below it (such as another dataset's copy), and does not have the name a schedule gives another dataset's copy. The old copy is never removed: the notification names it, so you can destroy it when you no longer need it. If the send fails and leaves nothing at the copy's name, the old copy gets its name back.
 - A repeat on a dataset that is now [left out](#datasets-left-out) doesn't run. Its notification says why. Remove the repeat in Settings.
