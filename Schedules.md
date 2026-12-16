@@ -232,8 +232,8 @@ A snapshot schedule can have a Note: in Settings for Snapshot Every Dataset, or 
 ## Renames and destroys
 
 - Renaming a dataset moves its schedules and Replicate repeats with it.
-- Its copies under Copy Under on this server are renamed with it where it is safe. The rename says which copies stayed.
-- A copy on another server or a ZFS host keeps its old name. The next run sends the dataset there again, in full, under the new name.
+- Its copies under Copy Under, on this server or a ZFS host, are renamed with it where it is safe. The rename says which copies stayed.
+- A copy on another server that runs ZFS Master NG keeps its old name. The next run sends the dataset there again, in full, under the new name.
 - Nothing is renamed while a copy of the dataset, or of a dataset below it, runs.
 - Destroying a dataset removes its schedules and repeats. Its copies stay.
 
