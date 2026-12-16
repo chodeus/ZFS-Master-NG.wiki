@@ -139,6 +139,8 @@ The line has `restrict` and `from="..."`, as a server's line has (see [Servers](
 - through sudo, when `sudo -n zfs version` works without a password;
 - else as the user itself. Then give the user `zfs allow` with `create,mount,receive,readonly,canmount,volmode,userprop,destroy,rename` on each dataset copies go into. Test shows what `sudo -n zfs version` said.
 
+Take Over of a script's copies there needs a few more: see [Move from a replication script](Move-from-a-replication-script#on-a-zfs-host).
+
 The host needs OpenZFS 2.0 or later. Test reads it from `zfs version`, and takes the lower of the tools' and the kernel module's version.
 
 The user's login shell must be sh, bash or zsh. Its startup files (such as `~/.bashrc`) must print nothing when SSH runs a command.

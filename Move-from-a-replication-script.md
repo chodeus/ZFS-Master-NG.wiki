@@ -21,7 +21,7 @@ Words used on this page:
 | `replication="rsync"` | Not yet |
 | `syncoid_mode="strict-mirror"` / `"basic"` | **Copy Keeps**: empty / `all` |
 | `syncoid_send_encrypted_raw` | None: new copies are raw, and a copy already there stays as it was made (see [Encrypted datasets](Schedules#encrypted-datasets)) |
-| `destination_remote="yes"`, `remote_server`, `remote_port` | **Server** under **Replication** (see [Copies on another server](#copies-on-another-server)) |
+| `destination_remote="yes"`, `remote_user`, `remote_server`, `remote_port` | **Server** under **Replication**: a ZFS host, as that user (see [On a ZFS host](#on-a-zfs-host)), or a ZFS Master NG server (see [On a ZFS Master NG server](#on-a-zfs-master-ng-server)) |
 | `notification_type` `all` / `error` / `none` | **Schedule Notifications** in Settings: **Every run** / **Problems** / **Off** |
 | `notify_tune` | None |
 | The script's schedule in User Scripts | **Every hour**, **On days of the week**, **Custom (cron)** or **When the array starts** |
@@ -43,7 +43,22 @@ A copy that stays is not used: the first scheduled copy sends everything to the 
 
 ## Copies on another server
 
-Take Over doesn't move copies on another server. Move each one yourself first, so that the first scheduled copy sends only the changes. The other server must run ZFS Master NG.
+### On a ZFS host
+
+Take Over moves the script's copies on a ZFS host too, such as TrueNAS or Proxmox, as it moves those on this server.
+
+1. In **Settings**, **ZFS Master NG**, add the host under **ZFS Hosts** as the script's `remote_user`, and press **Test** (see [ZFS Hosts](Settings#zfs-hosts)).
+2. Do [Copies on this server](#copies-on-this-server), with the host under **Server** and, for **Copy Under**, a dataset on the host in the pool that holds the script's copies there, by its full name, such as `backup/zfs_backups`.
+
+The review lists each copy on the host as `on server <name>`.
+
+When **Test** says the user runs zfs without sudo, that user can't unmount the copies Syncoid left mounted, nor change them without `zfs allow`. Before Take Over, on the host as root, unmount each copy, such as `zfs unmount backup/zfs_backups/cache_appdata`, and run `zfs allow <user> mount,canmount,volmode,readonly,userprop,rollback,rename backup/zfs_backups` on the dataset that holds them. The review says both too.
+
+If nothing else uses the SSH key the script used, remove its line from the user's `~/.ssh/authorized_keys` on the host.
+
+### On a ZFS Master NG server
+
+Take Over doesn't move copies on another ZFS Master NG server. Move each one yourself first, so that the first scheduled copy sends only the changes.
 
 1. Set up [Copies between servers](Settings#copies-between-servers). On that server, put **Accept Replicas Into** in the pool that holds the script's copies. **Test** then shows this server's dataset there, such as `backup/replicas/tower`.
 2. Stop the script and set **Schedules** as above, with that server under **Server** and a **Copy Under** such as `backup`. The copy of `cache/appdata` then goes to `backup/replicas/tower/backup/cache/appdata` on that server.
@@ -61,9 +76,11 @@ If nothing else uses the SSH key the script used, remove its line on that server
 
 Two scripts that copied the same dataset, such as one here and one to another server, delete each other's `syncoid_` snapshots. Then one of the copies no longer matches the dataset. Take Over then says it is "not clear" which one is the copy, or the first scheduled copy to the other server stops.
 
-Before Take Over, fix that copy and each copy below it (on another server, after step 3 above):
+Before Take Over, fix that copy and each copy below it (on a ZFS Master NG server, after step 3 of [On a ZFS Master NG server](#on-a-zfs-master-ng-server)):
 
 1. In the copy's **Snapshots Admin**, find its newest snapshot that the dataset also has, usually an `autosnap_` one.
 2. Press **Roll back to this snapshot** on it. This needs **Destructive Mode** on that server.
+
+On a ZFS host, which has no Snapshots Admin, run `zfs rollback <copy>@<snapshot>` there as root instead, and `zfs set readonly=on <copy>` where Take Over says to set the copy Read Only.
 
 When Take Over can't tell which one is the copy, its message says what to do first: roll the copy back, set it Read Only, or both. When it can tell, the review lists the copy as one that stays, with the snapshot to roll it back to. A copy with no snapshot that the dataset also has can't be rolled back: it stays, and the first scheduled copy sends everything again.
