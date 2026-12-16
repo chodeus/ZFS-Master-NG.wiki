@@ -66,4 +66,4 @@ Before Take Over, fix that copy and each copy below it (on another server, after
 1. In the copy's **Snapshots Admin**, find its newest snapshot that the dataset also has, usually an `autosnap_` one.
 2. Press **Roll back to this snapshot** on it. This needs **Destructive Mode** on that server.
 
-Take Over's message asks you to set the copy Read Only. Don't: the copy would then stay where it is, and be sent again in full.
+When Take Over can't tell which one is the copy, its message says what to do first: roll the copy back, set it Read Only, or both. When it can tell, the review lists the copy as one that stays, with the snapshot to roll it back to. A copy with no snapshot that the dataset also has can't be rolled back: it stays, and the first scheduled copy sends everything again.
