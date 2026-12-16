@@ -63,8 +63,8 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What to do:**
 
-- *The copy is on this server:* tick **Replace a copy that no longer matches**. The copy is renamed (the new name is shown) and everything is sent again. Destroy the renamed copy when you no longer need it.
-- *The copy is on another server:* type a new name under **Copy goes to**. Or destroy the copy on that server, then run Replicate again.
+- *The copy is on this server or a ZFS host:* tick **Replace a copy that no longer matches**. The copy is renamed (the new name is shown) and everything is sent again. Destroy the renamed copy when you no longer need it.
+- *The copy is on a server with ZFS Master NG:* type a new name under **Copy goes to**. Or destroy the copy on that server, then run Replicate again.
 
 ### The copy holds a newer snapshot
 
@@ -73,7 +73,7 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 **What to do:**
 
 - Under **Snapshot**, pick a snapshot newer than that one, or **Take one now**.
-- *You want the copy to go back to the older snapshot, and it is on this server:* tick **Replace a copy that no longer matches**. The copy is renamed and the older snapshot is sent in full.
+- *You want the copy to go back to the older snapshot, and it is on this server or a ZFS host:* tick **Replace a copy that no longer matches**. The copy is renamed and the older snapshot is sent in full.
 
 ### The name is taken
 
