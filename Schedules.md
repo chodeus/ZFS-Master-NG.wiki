@@ -50,6 +50,38 @@ Another server with ZFS Master NG, or a ZFS host: another ZFS server without it 
 - On a ZFS host, Copy Under is a dataset there by its full name, such as `backup`, and must exist: make it first. **Copy Keeps** decides which snapshots its copies keep, as on this server.
 - On either, a run makes any missing dataset between Copy Under and a copy, empty, read-only and not mounted, to hold it.
 
+## Folder copies
+
+A folder copy keeps a dataset's files, and those of the datasets below it, as plain files in a folder: on an array disk, a USB disk or another pool. You can read them without ZFS.
+
+1. Make the folder first, on a disk or pool that is mounted, such as `/mnt/disk1/backup`.
+2. On the dataset you want copied, open **Actions** and choose **Schedules**.
+3. Under **Folder Copies**, press **Add Folder Copy**.
+4. In **Folder**, type the folder from step 1. Under **Repeat**, choose when it runs.
+5. Press **Save**. The answer says how many datasets each run copies, and why it leaves any out.
+
+To change one, press **Edit** beside it. To stop it, press **Edit**, then **Remove**. The files it copied stay.
+
+What you get:
+
+- `tank/data` goes into `<folder>/tank_data`. Each dataset below it goes into its own folder inside that one, such as `tank_data/photos`.
+- Each run makes the copy match the dataset: a file deleted from the dataset is deleted from the copy too. Keep nothing else inside `tank_data`.
+- Each run takes a snapshot first, named `zfsm-folder-` and the schedule's id, copies from it, and destroys it after. So the copy shows each dataset as it was at one moment. No other snapshot is touched.
+- Hard links inside a dataset stay hard links. ACLs and extended attributes are not copied.
+- The folder must be there when a run starts. If its disk or pool is not mounted, the run copies nothing and says so.
+- While an [array check](#array-checks) runs, a run skips each dataset it would read from or write to an array disk. The first run after the check copies them.
+- A dataset can have one folder copy in each folder, such as one on an array disk and one on a USB disk.
+
+### Folder copies of the datasets below
+
+In each folder, a dataset follows the nearest folder copy into that folder: its own, else the one of a dataset above it. **Schedules** lists each one, with its button.
+
+- **Leave Out**: the dataset and those below it are left out of the folder copy from above, in that folder only. **Put Back** copies them again.
+- A dataset below with its own folder copy into the same folder takes its place there, at its own times.
+- A run leaves out the [datasets left out](#datasets-left-out) of every schedule, volumes, and datasets with no mountpoint or not mounted, such as an encrypted one whose key is not loaded.
+- A folder copy inside a dataset that a run copies is left out of that copy, so no run copies a copy.
+- After a rename, the next run copies into the new name's folder. The copy under the old name stays until you remove it.
+
 ## Default and None
 
 **Snapshots** and **Replication** each start on **Default**.
