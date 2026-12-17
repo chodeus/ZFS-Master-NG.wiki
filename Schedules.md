@@ -80,7 +80,18 @@ In each folder, a dataset follows the nearest folder copy into that folder: its 
 - A dataset below with its own folder copy into the same folder takes its place there, at its own times.
 - A run leaves out the [datasets left out](#datasets-left-out) of every schedule, volumes, and datasets with no mountpoint or not mounted, such as an encrypted one whose key is not loaded.
 - A folder copy inside a dataset that a run copies is left out of that copy, so no run copies a copy.
-- After a rename, the next run copies into the new name's folder. The copy under the old name stays until you remove it.
+- After a rename, the next run copies into the new name's folder. A copy under the old name inside the copy of a dataset above is removed by that one's next run; any other stays until you remove it.
+
+### Copy Every Dataset to a Folder
+
+In **Settings**, **Schedules**, **Copy Every Dataset to a Folder** makes a folder copy of each dataset at the top of every pool, such as `cache/appdata` into `<folder>/cache_appdata`, with the datasets below it inside.
+
+- In that folder, a dataset's own folder copy, or one of a dataset above it, takes its place. Its folder copies into other folders don't.
+- **Leave Out** works as [Leave Out](#leave-out) does for the other two. To leave out one dataset deeper down, use **Leave Out** in its **Schedules**. With a new **Folder**, it still leaves those out.
+- Each pool's own dataset is left out, as for the other two.
+- Two datasets whose folders would get one name, such as `cache/a_b` and `cache_a/b` (both `cache_a_b`), are not copied until you rename one or leave one out.
+- No other folder copy can go into a folder inside its folder.
+- If its folder is inside a dataset it copies, such as a share on a pool, nothing in that folder goes into the copy of that dataset.
 
 ## Default and None
 
@@ -204,17 +215,17 @@ Schedules and Replicate show a warning for one of these, and won't save a new sc
 - a dataset whose own **Replicate** repeat already makes that same copy
 - a dataset whose name is too long for the bookmark its copy keeps (over about 70 characters under `backup`)
 
-**Snapshot Every Dataset** and **Replicate Every Dataset** leave out each pool's own dataset, such as `cache`. Files kept in a pool outside its datasets get no scheduled snapshots or copies: **Convert to Dataset** makes such a folder a dataset.
+**Snapshot Every Dataset**, **Replicate Every Dataset** and **Copy Every Dataset to a Folder** leave out each pool's own dataset, such as `cache`. Files kept in a pool outside its datasets get no scheduled snapshots or copies: **Convert to Dataset** makes such a folder a dataset.
 
 ### Leave Out
 
-**Snapshot Every Dataset** and **Replicate Every Dataset** each have a **Leave Out** field in Settings. Type the names of the datasets to leave out, split by commas, such as `appdata, backup_*`.
+**Snapshot Every Dataset**, **Replicate Every Dataset** and **Copy Every Dataset to a Folder** each have a **Leave Out** field in Settings. Type the names of the datasets to leave out, split by commas, such as `appdata, backup_*`.
 
 - Each name matches a dataset at the top of a pool, such as `cache/appdata`, in every pool. A dataset deeper down with that name, such as `cache/media/appdata`, is not matched. A pool's own dataset is left out anyway.
 - A `*` at the end matches every name that starts with the text before it: `backup_*` matches `backup_daily` and `backup_old`.
 - The datasets below a matched one are left out too, unless one has a schedule of its own (**Actions**, **Schedules** in the Main tab).
 - The snapshots taken before stay. The copies made before stay too, and are no longer updated.
-- A rename in the Main tab can move a dataset into or out of Leave Out, such as renaming `cache/appdata` to `cache/apps`. The rename then says that Leave Out leaves it out, or no longer does. A copy it has is renamed with it.
+- A rename in the Main tab can move a dataset into or out of Leave Out, such as renaming `cache/appdata` to `cache/apps`. The rename then says that Leave Out leaves it out, or no longer does. A copy it has is renamed with it. A folder copy is not: its copy under the old name stays until you remove it.
 - When it can read every dataset, **Save** says how many datasets it leaves out, and names any entry that matches no dataset. When a run takes snapshots or makes copies, its line in the log says how many it left out.
 
 ## Replicate repeats

@@ -12,13 +12,15 @@ Words used on this page:
 | The script | ZFS Master NG |
 |---|---|
 | `source_pool`, `source_dataset` | That dataset's **Schedules**. The datasets below it follow it. |
-| `source_dataset_auto_select="yes"` | **Snapshot Every Dataset** and **Replicate Every Dataset** in Settings (every pool), or the **Schedules** of each dataset at the top of the pool |
+| `source_dataset_auto_select="yes"` | **Snapshot Every Dataset** and **Replicate Every Dataset**, or **Copy Every Dataset to a Folder** with `replication="rsync"`, in Settings (every pool), or the **Schedules** of each dataset at the top of the pool |
 | `source_dataset_auto_select_exclude_prefix`, `source_dataset_auto_select_excludes` | **Leave Out** in Settings, such as `backup_*, media` |
 | `autosnapshots="no"` | **Snapshots**: **None** |
 | `snapshot_days="7"`, `snapshot_weeks="4"`, `snapshot_months="3"` | **Snapshots to keep**: `7d 4w 3m` (see [Snapshots to keep](Schedules#snapshots-to-keep)) |
 | `replication="zfs"` | **Replication**, with **Copy Under**: `<destination_pool>/<parent_destination_dataset>` |
 | `replication="none"` | **Replication**: **None** |
-| `replication="rsync"` | Not yet |
+| `replication="rsync"`, `rsync_type="mirror"` | **Folder Copies** in the dataset's **Schedules**, or **Copy Every Dataset to a Folder** in Settings, with **Folder**: `parent_destination_folder` (see [Folder copies](#folder-copies)) |
+| `rsync_type="incremental"` | Not yet |
+| `destination_remote="yes"` with `replication="rsync"` | Not yet |
 | `syncoid_mode="strict-mirror"` / `"basic"` | **Copy Keeps**: empty / `all` |
 | `syncoid_send_encrypted_raw` | None: new copies are raw, and a copy already there stays as it was made (see [Encrypted datasets](Schedules#encrypted-datasets)) |
 | `destination_remote="yes"`, `remote_user`, `remote_server`, `remote_port` | **Server** under **Replication**: a ZFS host, as that user (see [On a ZFS host](#on-a-zfs-host)), or a ZFS Master NG server (see [On a ZFS Master NG server](#on-a-zfs-master-ng-server)) |
@@ -71,6 +73,17 @@ Take Over doesn't move copies on another ZFS Master NG server. Move each one you
 If the rename says `cannot move encrypted child outside of its encryption root`, that copy can't move. The first scheduled copy sends everything.
 
 If nothing else uses the SSH key the script used, remove its line on that server: **Users**, **root**, **SSH authorized keys**.
+
+## Folder copies
+
+The script's mirror folders are the layout ZFS Master NG uses, such as `/mnt/disk1/backup/cache_appdata`. This is only for `rsync_type="mirror"`: a folder copy makes its folder match the dataset, so it would remove the dated folders that `rsync_type="incremental"` makes. For those, keep the script for now.
+
+To keep the mirror folders:
+
+1. In **User Scripts**, set the script to **Schedule Disabled** and press **Apply**.
+2. Set **Folder Copies** in the dataset's **Schedules**, or **Copy Every Dataset to a Folder** in Settings, with the script's `parent_destination_folder` as **Folder**. Press **Save**.
+
+The first run updates the script's folders in place: rsync copies only the files that changed. If a dataset still has a snapshot named `rsync_snapshot`, the script stopped during a run: destroy it in **Snapshots Admin**.
 
 ## Two scripts copied one dataset
 
