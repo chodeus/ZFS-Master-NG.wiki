@@ -19,7 +19,7 @@ Words used on this page:
 | `replication="zfs"` | **Replication**, with **Copy Under**: `<destination_pool>/<parent_destination_dataset>` |
 | `replication="none"` | **Replication**: **None** |
 | `replication="rsync"`, `rsync_type="mirror"` | **Folder Copies** in the dataset's **Schedules**, or **Copy Every Dataset to a Folder** in Settings, with **Folder**: `parent_destination_folder` (see [Folder copies](#folder-copies)) |
-| `rsync_type="incremental"` | Not yet |
+| `rsync_type="incremental"` | The same, with **Copy**: **Dated versions** (see [Folder copies](#folder-copies)) |
 | `destination_remote="yes"` with `replication="rsync"` | Not yet |
 | `syncoid_mode="strict-mirror"` / `"basic"` | **Copy Keeps**: empty / `all` |
 | `syncoid_send_encrypted_raw` | None: new copies are raw, and a copy already there stays as it was made (see [Encrypted datasets](Schedules#encrypted-datasets)) |
@@ -76,14 +76,14 @@ If nothing else uses the SSH key the script used, remove its line on that server
 
 ## Folder copies
 
-The script's mirror folders are the layout ZFS Master NG uses, such as `/mnt/disk1/backup/cache_appdata`. This is only for `rsync_type="mirror"`: a folder copy makes its folder match the dataset, so it would remove the dated folders that `rsync_type="incremental"` makes. For those, keep the script for now.
+The script's folders are the layout ZFS Master NG uses, such as `/mnt/disk1/backup/cache_appdata`, and so are the dated folders that `rsync_type="incremental"` makes inside them, such as `cache_appdata/2026-12-18_0300`.
 
-To keep the mirror folders:
+**Versions to keep** counts the script's versions too: set it before the first run, or leave it empty to keep them all.
 
 1. In **User Scripts**, set the script to **Schedule Disabled** and press **Apply**.
-2. Set **Folder Copies** in the dataset's **Schedules**, or **Copy Every Dataset to a Folder** in Settings, with the script's `parent_destination_folder` as **Folder**. Press **Save**.
+2. Set **Folder Copies** in the dataset's **Schedules**, or **Copy Every Dataset to a Folder** in Settings, with the script's `parent_destination_folder` as **Folder**. For **Copy**, pick **Mirror** for `rsync_type="mirror"`, or **Dated versions** for `rsync_type="incremental"`. Press **Save**.
 
-The first run updates the script's folders in place: rsync copies only the files that changed. If a dataset still has a snapshot named `rsync_snapshot`, the script stopped during a run: destroy it in **Snapshots Admin**.
+The first run updates the script's mirror folders in place, or adds a version that shares the unchanged files with the script's newest: rsync copies only the files that changed. If a dataset still has a snapshot named `rsync_snapshot`, the script stopped during a run: destroy it in **Snapshots Admin**.
 
 ## Two scripts copied one dataset
 

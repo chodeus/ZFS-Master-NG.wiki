@@ -57,7 +57,7 @@ A folder copy keeps a dataset's files, and those of the datasets below it, as pl
 1. Make the folder first, on a disk or pool that is mounted, such as `/mnt/disk1/backup`.
 2. On the dataset you want copied, open **Actions** and choose **Schedules**.
 3. Under **Folder Copies**, press **Add Folder Copy**.
-4. In **Folder**, type the folder from step 1. Under **Repeat**, choose when it runs.
+4. In **Folder**, type the folder from step 1. Under **Copy**, choose **Mirror** or [Dated versions](#dated-versions). Under **Repeat**, choose when it runs.
 5. Press **Save**. The answer says how many datasets each run copies, and why it leaves any out.
 
 To change one, press **Edit** beside it. To stop it, press **Edit**, then **Remove**. The files it copied stay.
@@ -65,12 +65,24 @@ To change one, press **Edit** beside it. To stop it, press **Edit**, then **Remo
 What you get:
 
 - `tank/data` goes into `<folder>/tank_data`. Each dataset below it goes into its own folder inside that one, such as `tank_data/photos`.
-- Each run makes the copy match the dataset: a file deleted from the dataset is deleted from the copy too. Keep nothing else inside `tank_data`.
+- With **Mirror**, each run makes the copy match the dataset: a file deleted from the dataset is deleted from the copy too. Keep nothing else inside `tank_data`.
 - Each run takes a snapshot first, named `zfsm-folder-` and the schedule's id, copies from it, and destroys it after. So the copy shows each dataset as it was at one moment. No other snapshot is touched.
 - Hard links inside a dataset stay hard links. ACLs and extended attributes are not copied.
 - The folder must be there when a run starts. If its disk or pool is not mounted, the run copies nothing and says so.
 - While an [array check](#array-checks) runs, a run skips each dataset it would read from or write to an array disk. The first run after the check copies them.
 - A dataset can have one folder copy in each folder, such as one on an array disk and one on a USB disk.
+
+### Dated versions
+
+With **Copy**: **Dated versions**, each run adds a folder inside `tank_data` named by the date and time it started on this server's clock, such as `tank_data/2026-12-18_0300`. The datasets below go inside it, such as `2026-12-18_0300/photos`.
+
+- A file that did not change since the version before is a hard link to it, so it takes no more space. Hard links work only within one disk or pool.
+- **Versions to keep** works as [Snapshots to keep](#snapshots-to-keep), counted by the date and time in each version's name. Empty keeps all. The newest version always stays, and so does the newest copy of a dataset a run left out, such as one whose key is not loaded.
+- A run that stops leaves its version named with `.part` at the end. The next run carries it on under its own name. **Versions to keep** never counts it.
+- Two runs in one minute make one version: the second says it made none. So does a run after the clock is set back to a minute that already has one.
+- Anything else inside `tank_data` stays as it is: no run copies, links or removes it. After a change from **Mirror**, the mirror's files stay beside the versions until you remove them. Save says so.
+- **Mirror** can't go into a folder that holds dated versions, as it would remove them. Save and each run say so: pick **Dated versions**, or another **Folder**.
+- A dataset below with its own folder copy into the same folder keeps its place there, such as `tank_data/photos`, beside the versions.
 
 ### Folder copies of the datasets below
 
@@ -87,6 +99,7 @@ In each folder, a dataset follows the nearest folder copy into that folder: its 
 In **Settings**, **Schedules**, **Copy Every Dataset to a Folder** makes a folder copy of each dataset at the top of every pool, such as `cache/appdata` into `<folder>/cache_appdata`, with the datasets below it inside.
 
 - In that folder, a dataset's own folder copy, or one of a dataset above it, takes its place. Its folder copies into other folders don't.
+- **Copy** and **Versions to keep** work as for a dataset's own: each dataset at the top of a pool gets its own versions, such as `cache_appdata/2026-12-18_0300`.
 - **Leave Out** works as [Leave Out](#leave-out) does for the other two. To leave out one dataset deeper down, use **Leave Out** in its **Schedules**. With a new **Folder**, it still leaves those out.
 - Each pool's own dataset is left out, as for the other two.
 - Two datasets whose folders would get one name, such as `cache/a_b` and `cache_a/b` (both `cache_a_b`), are not copied until you rename one or leave one out.
