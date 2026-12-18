@@ -156,6 +156,13 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 
 - **Script Line**, in its row in Settings, shows the line to put in the script, such as `/usr/local/emhttp/plugins/zfs.master/scripts/schedule.php call 0a1b2c3d`. The line stays the same while the schedule does, when you change its Repeat or Keep. A schedule removed and made again has a new line.
 - The line returns once the run has started, and the run carries on by itself. It exits 0 when the run started, or 1 when it did not, with the reason on its error output.
+- With `--wait` at the end of the line, it returns once the run has ended: 0 when it worked, 1 after a problem or when it did not start. A Snapshots schedule's run ends seconds after its snapshot; a copy's when its send ends.
+- To stop containers for the snapshot, put the line between `docker stop` and `docker start` in a User Script. A copy sends only the snapshot its own run takes, so to copy them stopped, wait on the copy's schedule: they stay stopped until its send ends.
+  ```
+  docker stop nextcloud mariadb
+  /usr/local/emhttp/plugins/zfs.master/scripts/schedule.php call 0a1b2c3d --wait
+  docker start nextcloud mariadb
+  ```
 - In Appdata Backup, put the line in a script, make the script executable, and pick it as the **Post-run script** in its Settings. The snapshot is then taken with the containers running, as every scheduled snapshot is.
 - It doesn't start for the reasons **Run Now** doesn't: a run of it still going, or the array not started. A start that fails counts as a problem of the schedule, and is logged.
 - In the seconds when a run of a schedule sharing a dataset takes its snapshot name, it waits 10 seconds and tries once more, so the line can take that much longer to return.
