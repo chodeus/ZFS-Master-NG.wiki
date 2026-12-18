@@ -91,7 +91,7 @@ In each folder, a dataset follows the nearest folder copy into that folder: its 
 - **Leave Out**: the dataset and those below it are left out of the folder copy from above, in that folder only. **Put Back** copies them again.
 - A dataset below with its own folder copy into the same folder takes its place there, at its own times.
 - A run leaves out the [datasets left out](#datasets-left-out) of every schedule, volumes, and datasets with no mountpoint or not mounted, such as an encrypted one whose key is not loaded.
-- A folder copy inside a dataset that a run copies is left out of that copy, so no run copies a copy.
+- A folder copy inside a dataset that a run copies is left out of that copy. A copy a rename leaves under the old name (next line) is not: runs copy it too until it is removed.
 - After a rename, the next run copies into the new name's folder. A copy under the old name inside the copy of a dataset above is removed by that one's next run; any other stays until you remove it.
 
 ### Copy Every Dataset to a Folder
@@ -275,7 +275,7 @@ A repeat copies one dataset to one place on a schedule. Each run takes a new sna
 
 **Run Now**, in a schedule's row in Settings, runs that schedule once, now.
 
-- It takes the same snapshots and makes the same copies as a run at its times, and its Keep removes what it no longer keeps.
+- It takes the same snapshots and makes the same copies as its other runs. Its Keep, if it has one, removes what it no longer keeps; a mirror has none.
 - A notification says when it is done. A problem counts as a scheduled run's does, and a run that works clears the count.
 - It doesn't start while a run of the same schedule is still going.
 - It doesn't start in the seconds around a run at its times, of this schedule or of one sharing a dataset with it: try again 10 seconds later.
@@ -319,7 +319,7 @@ For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is
 
 - **Schedule Notifications** in Settings, Alerts, picks which runs notify: **Problems** (the default: as below, and a copy of one dataset that makes datasets or replaces its copy), **Every run** (each run's result, as Run Now), or **Off** (the log only). **Run Now** notifies each run whatever it says.
 - The first run with a problem sends a notification.
-- After that, problems of runs at its times go to the log only, `/var/log/zfs.master.log`, until a run works again. **Run Now** notifies of each run.
+- After that, problems of its runs go to the log only, `/var/log/zfs.master.log`, until a run works again. **Run Now** notifies of each run.
 - The run that works again sends a notification that says so.
 - A run waits up to 55 minutes for another copy of the same dataset, made by hand or by another schedule, to finish. If it still can't start, it is skipped, and that counts as a problem.
 - If a schedule's run before is still going when its next run is due, that run is skipped and logged. Once the run before has gone on for an hour (snapshots) or a day (copies), a skip counts as a problem.
