@@ -24,7 +24,7 @@ Each dataset has its own snapshots. If the files are in a dataset below this one
 
 - The preview is outside your shares. Schedules and **Replicate** repeats leave it alone ([why](Warnings#snapshot-preview)).
 - While the preview is there, its snapshot stays: **Snapshots to keep** can't remove it.
-- When you are done, open the preview's **Actions** menu on the **Main** tab and press **Discard Preview**. It removes the preview, and the previews of its child datasets made with it. Anything changed in the preview is lost. It doesn't need **Destructive Mode**.
+- When you are done, open the preview's **Actions** menu on the **Main** tab and press **Discard Preview**. It removes the preview, the previews of its child datasets made with it, and their snapshots. Anything changed in the preview is lost. It doesn't need **Destructive Mode**.
 - If a container still uses the preview, **Discard Preview** says which. Stop it, then press **Discard Preview** again.
 
 ## A whole dataset from its own snapshot
