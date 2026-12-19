@@ -2,7 +2,7 @@ ZFS Master NG keeps your files in two places: snapshots of the dataset itself, a
 
 Words used on this page:
 
-- **Snapshots Admin**: on the **Main** tab, the dataset's **Actions** menu, **Snapshots Admin**. It lists the dataset's snapshots. Each row has buttons: **Browse files in this snapshot**, **Roll back to this snapshot** and **Clone to a new dataset**.
+- **Snapshots Admin**: on the **Main** tab, the dataset's **Actions** menu, **Snapshots Admin**. It lists the dataset's snapshots. Each row has buttons: **Browse files in this snapshot**, **Preview**, **Roll back to this snapshot** and **Clone to a new dataset**.
 - **Copy**: a dataset that **Replication** or **Replicate** made, such as `backup/cache/appdata`. A copy is Read Only and not mounted, so nothing changes it between runs.
 - **Destructive Mode**: in **Settings**, **ZFS Master NG**. **Rename**, **Destroy** and **Edit Dataset** need it on.
 
@@ -13,6 +13,19 @@ Words used on this page:
 3. Copy the file back to its folder, with a file manager or at a terminal (`cp -a`).
 
 Each dataset has its own snapshots. If the files are in a dataset below this one, such as one for each container under `appdata`, open that dataset's **Snapshots Admin**.
+
+## Preview a snapshot
+
+**Preview** opens a snapshot as a writable copy. Look through it, copy files back, or point a container at it, and the dataset itself doesn't change.
+
+1. Open the dataset's **Snapshots Admin**. Press **Preview** on the snapshot you want.
+2. To preview the datasets below it at the same snapshot too, tick **Include child datasets**. Each needs a snapshot with the same name; the result lists the ones left out, and why.
+3. The result shows where the preview is, such as `/mnt/zfsm-preview/cache/appdata-preview-daily`. **Copy** copies that path, for a container's path mapping. **Browse** opens it in Unraid's file browser.
+
+- The preview is outside your shares. Schedules and **Replicate** repeats leave it alone ([why](Warnings#snapshot-preview)).
+- While the preview is there, its snapshot stays: **Snapshots to keep** can't remove it.
+- When you are done, open the preview's **Actions** menu on the **Main** tab and press **Discard Preview**. It removes the preview, and the previews of its child datasets made with it. Anything changed in the preview is lost. It doesn't need **Destructive Mode**.
+- If a container still uses the preview, **Discard Preview** says which. Stop it, then press **Discard Preview** again.
 
 ## A whole dataset from its own snapshot
 

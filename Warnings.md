@@ -4,6 +4,14 @@ Some dialogs show an amber warning: what is true, then what that does. Its **Gui
 
 Scheduled snapshots, scheduled copies and **Replicate** repeats skip these datasets. **Schedules** and **Replicate** won't save a new schedule or repeat on one.
 
+### Snapshot preview
+
+**What it means:** **Preview** in Snapshots Admin made the dataset, or it is inside one Preview made. A preview is a writable copy of a snapshot, under `/mnt/zfsm-preview` ([Preview a snapshot](Get-files-back#preview-a-snapshot)).
+
+**Why it is skipped:** a preview is for looking through or trying out, then discarding. Copies of it in other pools and on other servers would stay after it is gone.
+
+**What to do:** nothing. When you are done with it, open its **Actions** menu on the **Main** tab and press **Discard Preview**.
+
 ### Read Only
 
 **What it means:** the dataset's Read Only setting is on, so nothing can change its files. Every copy that Replicate or Replication makes is Read Only. This keeps the copy the same as its source.
