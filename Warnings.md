@@ -10,7 +10,7 @@ Scheduled snapshots, scheduled copies and **Replicate** repeats skip these datas
 
 **Why it is skipped:** a preview is for looking through or trying out, then discarding. Copies of it in other pools and on other servers would stay after it is gone.
 
-**What to do:** nothing. When you are done with it, open its **Actions** menu on the **Main** tab and press **Discard Preview**.
+**What to do:** nothing. When you are done with it, open its **Actions** menu on the **Main** tab and press **Discard Preview**. To keep it as a regular dataset that schedules take, press **Keep as Dataset** there.
 
 ### Read Only
 

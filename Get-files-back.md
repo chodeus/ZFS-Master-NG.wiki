@@ -26,6 +26,7 @@ Each dataset has its own snapshots. If the files are in a dataset below this one
 - While the preview is there, its snapshot stays: **Snapshots to keep** can't remove it.
 - When you are done, open the preview's **Actions** menu on the **Main** tab and press **Discard Preview**. It removes the preview, the previews of its child datasets made with it, and their snapshots. Anything changed in the preview is lost. It doesn't need **Destructive Mode**.
 - If a container still uses the preview, **Discard Preview** says which. Stop it, then press **Discard Preview** again.
+- To keep the preview instead, press **Keep as Dataset** in the same menu. The preview and everything below it become regular datasets, mounted where they are, so a container pointed at it keeps working. Schedules and **Replicate** then take them, and a first copy of them sends all of their data. The snapshot it was made from stays while it is there. To mount it somewhere else, turn on Destructive Mode and use **Edit Dataset**, **Mountpoint**.
 
 ## A whole dataset from its own snapshot
 
