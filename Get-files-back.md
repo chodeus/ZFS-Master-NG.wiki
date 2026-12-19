@@ -57,7 +57,7 @@ Use this when the dataset is gone, or none of its own snapshots is good.
 1. Stop the Docker containers and VMs that use the dataset.
 2. On the **Main** tab, open the copy's **Actions** menu and choose **Replicate**.
 3. Under **Snapshot**, choose the snapshot to bring back (not **Take one now**). Under **Server**, choose **This server**. Under **Copy goes to**, type the dataset's name if it is gone, such as `cache/appdata`. If it is still there, type a new name, such as `cache/appdata-restored`. Press **Replicate**.
-4. The new dataset is Read Only and not mounted, as every copy is. Turn **Destructive Mode** on, then on the new dataset choose **Actions**, **Edit Dataset**, **Read Only**, **Off**. Then at a terminal, with the name you typed:
+4. The new dataset is Read Only and not mounted, as every copy is. Turn **Destructive Mode** on, then on the new dataset choose **Actions**, **Edit Dataset**, **Read Only**, **Off**. Then open the terminal (the **>_** button in Unraid's top bar) and run these two lines, with the name you typed in step 3 in place of `cache/appdata-restored`:
    ```
    zfs set canmount=on cache/appdata-restored
    zfs mount cache/appdata-restored
@@ -84,9 +84,9 @@ The other server keeps each copy inside its **Accept Replicas Into** dataset. It
 
 ## From a copy on a ZFS host
 
-The copy is not mounted on the host. There, as root:
+The copy is not mounted on the host. There, as root, with the copy's own name in place of `backup/data`:
 
-1. Run `zfs mount backup/data`, with the copy's name. It mounts read-only, at the folder `zfs get mountpoint backup/data` shows. For an encrypted copy sent raw, run `zfs load-key backup/data` first.
+1. Run `zfs mount backup/data`. It mounts read-only, at the folder `zfs get mountpoint backup/data` shows. For an encrypted copy sent raw, run `zfs load-key backup/data` first.
 2. Copy the files you need over the network.
 3. Run `zfs unmount backup/data`.
 

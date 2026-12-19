@@ -154,10 +154,10 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 
 **When a script starts it** runs a schedule each time another script asks, such as Appdata Backup's post-run script or a script in the User Scripts plugin. It has no times of its own.
 
-- **Script Line**, in its row in Settings, shows the line to put in the script, such as `/usr/local/emhttp/plugins/zfs.master/scripts/schedule.php call 0a1b2c3d`. The line stays the same while the schedule does, when you change its Repeat or Keep. A schedule removed and made again has a new line.
+- **Script Line**, in its row in Settings, shows the line to put in the script, such as `/usr/local/emhttp/plugins/zfs.master/scripts/schedule.php call 0a1b2c3d`. `0a1b2c3d` here stands for the schedule's own ID, eight letters and digits it gets when saved: copy the line from **Script Line**, not from this page. The line stays the same while the schedule does, when you change its Repeat or Keep. A schedule removed and made again has a new line.
 - The line returns once the run has started, and the run carries on by itself. It exits 0 when the run started, or 1 when it did not, with the reason on its error output.
 - With `--wait` at the end of the line, it returns once the run has ended: 0 when it did all of its work; otherwise 1, such as after a problem, a copy a parity check held, or an array stop, and when it did not start. A Snapshots schedule's run ends seconds after its snapshot; a copy's when its send ends.
-- To stop containers for the snapshot, put the line between `docker stop` and `docker start` in a User Script. A copy sends only the snapshot its own run takes, so to copy them stopped, wait on the copy's schedule: they stay stopped until its send ends.
+- To stop containers for the snapshot, put the line between `docker stop` and `docker start` in a User Script. A copy sends only the snapshot its own run takes, so to copy them stopped, wait on the copy's schedule: they stay stopped until its send ends. In this example, `nextcloud mariadb` are the containers to stop, and the middle line is the schedule's own **Script Line** with ` --wait` added:
   ```
   docker stop nextcloud mariadb
   /usr/local/emhttp/plugins/zfs.master/scripts/schedule.php call 0a1b2c3d --wait

@@ -128,7 +128,7 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What it means:** on the other server, the dataset that holds this server's copies must keep `mountpoint=none`, `volmode=none`, `setuid=off`, `devices=off` and `exec=off`. These stop a copy from mounting or running anything there. One of them was changed, so that server refuses every copy until it is set back.
 
-**What to do:** on the other server, open the terminal (the **>_** button in Unraid's top bar) and set them back, with the dataset's name from the warning: `zfs set mountpoint=none volmode=none setuid=off devices=off exec=off backup/replicas/tower`. Then, on this server, press **Test** beside that server under **Servers**.
+**What to do:** on the other server, open the terminal (the **>_** button in Unraid's top bar) and set them back, with the dataset's name from the warning in place of `backup/replicas/tower`: `zfs set mountpoint=none volmode=none setuid=off devices=off exec=off backup/replicas/tower`. Then, on this server, press **Test** beside that server under **Servers**.
 
 ### No key, or the key could not be used
 

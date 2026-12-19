@@ -64,10 +64,10 @@ Take Over doesn't move copies on another ZFS Master NG server. Move each one you
 
 1. Set up [Copies between servers](Settings#copies-between-servers). On that server, put **Accept Replicas Into** in the pool that holds the script's copies. **Test** then shows this server's dataset there, such as `backup/replicas/tower`.
 2. Stop the script and set **Schedules** as above, with that server under **Server** and a **Copy Under** such as `backup`. The copy of `cache/appdata` then goes to `backup/replicas/tower/backup/cache/appdata` on that server.
-3. On that server, open the terminal (the **>_** button in Unraid's top bar) and move the script's copy there:
+3. On that server, open the terminal (the **>_** button in Unraid's top bar) and move the script's copy there. Use your own names: first the script's copy, then the place step 2 names for it:
 
    `zfs rename -p backup/zfs_backups/cache_appdata backup/replicas/tower/backup/cache/appdata`
-4. Run `zfs list -r -o name,written backup/replicas/tower/backup/cache/appdata`. For each one whose **WRITTEN** is not 0, open its **Snapshots Admin** and press **Roll back to this snapshot** on its newest snapshot.
+4. Run `zfs list -r -o name,written backup/replicas/tower/backup/cache/appdata`, with the name you moved it to. For each one whose **WRITTEN** is not 0, open its **Snapshots Admin** and press **Roll back to this snapshot** on its newest snapshot.
 5. Back on this server, do steps 4 and 5 of [Copies on this server](#copies-on-this-server).
 
 If the rename says `cannot move encrypted child outside of its encryption root`, that copy can't move. The first scheduled copy sends everything.
