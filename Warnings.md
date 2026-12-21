@@ -74,6 +74,21 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 - *The copy is on this server or a ZFS host:* tick **Replace a copy that no longer matches**. The copy is renamed (the new name is shown) and everything is sent again. Destroy the renamed copy when you no longer need it.
 - *The copy is on a server with ZFS Master NG:* type a new name under **Copy goes to**. Or destroy the copy on that server, then run Replicate again.
 
+### The copy changed after its newest snapshot
+
+**What it means:** a run failed with ZFS's words `destination ... has been modified`. ZFS adds to a copy only when nothing in the copy changed after its newest snapshot. Here something did.
+
+**Why:** usually a newer snapshot was deleted from the copy by hand. Its files stay in the copy, so the copy no longer matches its newest snapshot. Files written to the copy while it was not Read Only do the same.
+
+**What to do:** roll the copy back to its newest snapshot. This removes only what changed in the copy after that snapshot. The next run sends this dataset's changes since then.
+
+- *The copy is on this server, or on a server with ZFS Master NG:* on that server, open the copy's **Snapshots Admin** and press **Roll back to this snapshot** on its newest snapshot, marked **newest**.
+- *The copy is on a ZFS host:* run `zfs rollback <copy>@<snapshot>` there as root, with the copy's newest snapshot.
+
+Then run Replicate again. A schedule's next run sends the changes by itself.
+
+Snapshots Admin marks the newest snapshot of a Read Only dataset, and asks before it deletes it.
+
 ### The copy holds a newer snapshot
 
 **What it means:** the copy already has a snapshot that this dataset took after the one you picked. ZFS adds only newer snapshots to a copy.
