@@ -2,7 +2,7 @@ ZFS Master NG keeps your files in two places: snapshots of the dataset itself, a
 
 Words used on this page:
 
-- **Snapshots Admin**: on the **Main** tab, the dataset's **Actions** menu, **Snapshots Admin**. It lists the dataset's snapshots. Each row has buttons: **Browse files in this snapshot**, **Preview**, **Roll back to this snapshot** and **Clone to a new dataset**.
+- **Snapshots Admin**: on the **Main** tab, the dataset's **Actions** menu, **Snapshots Admin**. It lists the dataset's snapshots. Each row has buttons: **Browse files in this snapshot**, **Preview**, **Switch**, **Roll back to this snapshot** and **Clone to a new dataset**.
 - **Copy**: a dataset that **Replication** or **Replicate** made, such as `backup/cache/appdata`. A copy is Read Only and not mounted, so nothing changes it between runs.
 - **Destructive Mode**: in **Settings**, **ZFS Master NG**. **Rename**, **Destroy** and **Edit Dataset** need it on.
 
@@ -27,6 +27,21 @@ Each dataset has its own snapshots. If the files are in a dataset below this one
 - When you are done, open the preview's **Actions** menu on the **Main** tab and press **Discard Preview**. It removes the preview, the previews of its child datasets made with it, and their snapshots. Anything changed in the preview is lost. It doesn't need **Destructive Mode**.
 - If a container still uses the preview, **Discard Preview** says which. Stop it, then press **Discard Preview** again.
 - To keep the preview instead, press **Keep as Dataset** in the same menu. The preview and everything below it become regular datasets, mounted where they are, so a container pointed at it keeps working. Schedules and **Replicate** then take them, and a first copy of them sends all of their data. The snapshot it was made from stays while it is there. To mount it somewhere else, turn on Destructive Mode and use **Edit Dataset**, **Mountpoint**.
+
+## Switch to a snapshot
+
+**Switch** takes the dataset back to a snapshot and keeps what it holds now, so you can switch back. Use it when a change went wrong, such as a container update, and you want the dataset as it was without losing what came after.
+
+1. Stop the containers and VMs that use the dataset. If something still does, Switch says what.
+2. Open the dataset's **Snapshots Admin**. Press **Switch** on the snapshot you want.
+3. The review says where what the dataset holds now is kept, such as `cache/appdata-switched-2026-12-24`. It lists the datasets below it that go back to the snapshot too, and those that move across unchanged, with why. If the dataset is an encryption root with a passphrase, enter it. Press **Switch**.
+
+- The dataset keeps its name and its settings, so containers find it where they did. It keeps its snapshots up to the one you switched to; the newer ones stay with what it held.
+- What it held is kept outside your shares, under `/mnt/zfsm-preview`. Schedules and **Replicate** repeats leave it alone ([why](Warnings#switched-away)).
+- Scheduled ZFS copies of each dataset switched wait until you switch back.
+- To switch back, open the set-aside dataset's **Actions** menu on the **Main** tab and press **Switch Back**. The dataset gets back what it held before the switch. What it holds now is kept as a snapshot preview: press **Keep as Dataset** or **Discard Preview** on it, as above.
+- Neither needs **Destructive Mode**: they destroy no dataset or snapshot.
+- A pool's own dataset, a volume, a locked or Read Only dataset, a preview, a dataset with its mountpoint set to `legacy` or `none`, or one already part of a switch can't be switched: the review says why.
 
 ## A whole dataset from its own snapshot
 

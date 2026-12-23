@@ -12,6 +12,14 @@ Scheduled snapshots, scheduled copies and **Replicate** repeats skip these datas
 
 **What to do:** nothing. When you are done with it, open its **Actions** menu on the **Main** tab and press **Discard Preview**. To keep it as a regular dataset that schedules take, press **Keep as Dataset** there.
 
+### Switched away
+
+**What it means:** **Switch** in Snapshots Admin set the dataset aside, or it is inside one set aside. It holds what a dataset held before that dataset was switched to an older snapshot ([Switch to a snapshot](Get-files-back#switch-to-a-snapshot)).
+
+**Why it is skipped:** it is kept only so you can switch back. Scheduled snapshots and copies would take it as a new dataset, named for the day of the switch.
+
+**What to do:** nothing. To give the dataset back what it held, open this one's **Actions** menu on the **Main** tab and press **Switch Back**. Until then, the scheduled ZFS copies of the dataset switched wait too.
+
 ### Read Only
 
 **What it means:** the dataset's Read Only setting is on, so nothing can change its files. Every copy that Replicate or Replication makes is Read Only. This keeps the copy the same as its source.

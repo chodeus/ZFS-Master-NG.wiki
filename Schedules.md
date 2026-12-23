@@ -224,6 +224,7 @@ For a copy on this server or a ZFS host: which snapshots the copy keeps.
 A schedule or **Replicate** repeat never takes or copies these datasets:
 
 - [snapshot previews](Warnings#snapshot-preview), and datasets inside one
+- datasets [set aside by a switch](Warnings#switched-away) to an older snapshot, and datasets inside one
 - [Read Only](Warnings#read-only) datasets, such as copies received here
 - datasets [mounted `legacy`](Warnings#mounted-legacy), such as Docker's image layers
 - datasets with [Sanoid or Syncoid snapshots](Warnings#sanoid-or-syncoid-snapshots) (`autosnap_`, `syncoid_`), until you take them over
