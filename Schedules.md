@@ -24,7 +24,7 @@ Copies go into a dataset on this server that you choose, called **Copy Under**. 
 1. Pick a dataset in another pool for the copies. A pool's top dataset has the pool's name and works too: for a pool named `backup`, that is `backup`. To make one, use **Create Dataset** on that pool on the **Main** tab.
 2. On the dataset you want copied, open **Actions** and choose **Schedules**.
 3. Under **Replication**, choose **Every hour**, **On days of the week**, **Custom (cron)**, **When the array starts** or **When a script starts it**.
-4. In **Copy Under**, type the name of the dataset from step 1, such as `backup`.
+4. In **Copy Under**, type the full name of the dataset from step 1, its pool first: `backup` for a pool's top dataset, or `disk1/backups` for a dataset in pool `disk1`. Two datasets named `backups` in different pools are never mixed up: the pool tells them apart.
 5. Optional: fill in **Snapshots to keep** and **Copy Keeps**.
 6. Press **Save**.
 
