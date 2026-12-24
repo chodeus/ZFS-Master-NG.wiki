@@ -6,7 +6,7 @@ ZFS Master NG can take snapshots of your datasets and make copies of them on a s
 | One dataset and the datasets below it | **Main** tab: **Actions**, **Schedules** |
 | One copy to one place | **Main** tab: **Actions**, **Replicate**, then **Repeat** |
 
-**Settings** lists every schedule under **Schedules**.
+**Settings** lists every schedule under **Schedules**, each dataset's own too, with **Run Now** and **Remove**. To change a dataset's own schedule, open its **Schedules** on the **Main** tab again.
 
 ## Snapshots
 
@@ -21,7 +21,7 @@ The datasets below this one follow the same schedule, unless they have their own
 
 Copies go into a dataset on this server that you choose, called **Copy Under**. For copies on another server, see [Copies on another server](#copies-on-another-server).
 
-1. Make the dataset for the copies in another pool, such as `backup`: on the **Main** tab, use **Create Dataset** on that pool.
+1. Pick a dataset in another pool for the copies. A pool's top dataset has the pool's name and works too: for a pool named `backup`, that is `backup`. To make one, use **Create Dataset** on that pool on the **Main** tab.
 2. On the dataset you want copied, open **Actions** and choose **Schedules**.
 3. Under **Replication**, choose **Every hour**, **On days of the week**, **Custom (cron)**, **When the array starts** or **When a script starts it**.
 4. In **Copy Under**, type the name of the dataset from step 1, such as `backup`.
@@ -30,7 +30,8 @@ Copies go into a dataset on this server that you choose, called **Copy Under**. 
 
 What you get:
 
-- Each copy has its dataset's full name under Copy Under: `tank/data` goes to `backup/tank/data`.
+- Each copy has its dataset's full name under Copy Under: `tank/data` goes to `backup/tank/data`. The pool's name is part of it, so `cache/appdata` and `tank/appdata` never clash: they go to `backup/cache/appdata` and `backup/tank/appdata`.
+- To put one copy where you choose, use a [Replicate repeat](#replicate-repeats) instead.
 - Copies are read-only and not mounted, so nothing changes them between runs.
 - The first run sends the whole dataset. Later runs send only the changes since the copy's newest snapshot. For that, ZFS needs the same snapshot, or a bookmark of it, on this dataset. ZFS Master NG makes that bookmark after each run, so **Snapshots to keep** can remove old snapshots here and the next run still sends only the changes. If neither is left, a run can't add to the copy: see [The copy no longer matches](Warnings#the-copy-no-longer-matches).
 - Copy Under must already exist. If it doesn't, Save says so.
@@ -188,14 +189,15 @@ After each run, only the snapshots this rule keeps stay. Type a number, periods,
 
 | You type | It keeps |
 |---|---|
-| `24` | the newest 24 |
+| `24` | the newest 24, however often the schedule runs |
 | `7d` | the newest of each of the last 7 days that has one |
 | `4w` | the newest of each of the last 4 weeks that has one (weeks start on Monday) |
 | `12m` | the newest of each of the last 12 months that has one |
+| `3y` | the newest of each of the last 3 years that has one |
 | `24 7d 4w 12m` | every snapshot that any of these keeps |
 | (empty) | every snapshot |
 
-You can also use `h` for hours and `y` for years.
+You can also use `h` for hours.
 
 - For **Snapshots**, the rule counts only the snapshots that snapshot schedules took.
 - For **Replication**, it counts the snapshots taken for copies under the same Copy Under, whichever schedule took them.
@@ -203,6 +205,7 @@ You can also use `h` for hours and `y` for years.
 - A snapshot that is held or cloned always stays.
 - A run removes up to 50 snapshots. The next runs remove the rest.
 - Example: a repeat on Mon, Wed and Fri with `6` keeps two weeks.
+- Example: a repeat each Monday with `4w 12m 3y` keeps one snapshot a week for 4 weeks, one a month for 12 months and one a year for 3 years.
 
 ## Copy Keeps
 
