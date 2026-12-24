@@ -106,6 +106,20 @@ Snapshots Admin marks the newest snapshot of a Read Only dataset, and asks befor
 - Under **Snapshot**, pick a snapshot newer than that one, or **Take one now**.
 - *You want the copy to go back to the older snapshot, and it is on this server or a ZFS host:* tick **Replace a copy that no longer matches**. The copy is renamed and the older snapshot is sent in full.
 
+### Roll a copy back on its server
+
+**What it means:** this dataset was switched to an older snapshot, and the switch was made permanent. The snapshots taken after that one are gone from this dataset, but the copy still holds them. ZFS adds to a copy only when the copy's newest snapshot is on this dataset, so Replicate can't add to this copy.
+
+**Why:** the next run rolls back a copy on this server or on a ZFS host by itself. A server with ZFS Master NG lets a sender only add to its copies, so nothing sent from here can roll one back there.
+
+**What to do:**
+
+1. On the server that holds the copy, open the copy's **Snapshots Admin**.
+2. Press **Roll back to this snapshot** on the snapshot the warning names. This destroys the copy's newer snapshots, which the warning names too. It needs **Destructive Mode** on that server.
+3. Run Replicate again. A schedule's next run adds the changes by itself.
+
+*You want to keep the copy's newer snapshots:* type a new name under **Copy goes to** instead. The old copy stays as it is.
+
 ### The name is taken
 
 **What it means:** a dataset with the name under **Copy goes to** already exists and has no snapshots, so it is not a copy of this dataset. Replicate never destroys a dataset to make room for a copy.
