@@ -32,6 +32,7 @@ What you get:
 
 - Each copy has its dataset's full name under Copy Under: `tank/data` goes to `backup/tank/data`. The pool's name is part of it, so `cache/appdata` and `tank/appdata` never clash: they go to `backup/cache/appdata` and `backup/tank/appdata`.
 - To put one copy where you choose, use a [Replicate repeat](#replicate-repeats) instead.
+- A run sends only the snapshot it takes, not the dataset's other snapshots. To copy once a month, such as to a hard disk, choose **Custom (cron)** with `10 0 1 * *`: the copy then gets only monthly snapshots, and is written once a month.
 - Copies are read-only and not mounted, so nothing changes them between runs.
 - The first run sends the whole dataset. Later runs send only the changes since the copy's newest snapshot. For that, ZFS needs the same snapshot, or a bookmark of it, on this dataset. ZFS Master NG makes that bookmark after each run, so **Snapshots to keep** can remove old snapshots here and the next run still sends only the changes. If neither is left, a run can't add to the copy: see [The copy no longer matches](Warnings#the-copy-no-longer-matches).
 - Copy Under must already exist. If it doesn't, Save says so.
@@ -170,6 +171,7 @@ In a field, `*` means every value, `1-5` is a range, `1,15` is a list, and `*/15
 - It needs seconds in **Snapshots Pattern**: saving it without them says so.
 - Its runs notify as **Schedule Notifications** says, as runs at their times do.
 - A script can start two schedules of one dataset one after the other: each gets its own snapshot name.
+- To run several schedules one after another, put each one's **Script Line** with ` --wait` added in one User Script, and set when that script runs in User Scripts.
 
 ## Array checks
 
