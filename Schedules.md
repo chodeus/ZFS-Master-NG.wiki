@@ -6,7 +6,7 @@ ZFS Master NG can take snapshots of your datasets and make copies of them on a s
 | One dataset and the datasets below it | **Main** tab: **Actions**, **Schedules** |
 | One copy to one place | **Main** tab: **Actions**, **Replicate**, then **Repeat** |
 
-**Settings** lists every schedule under **Schedules**, each dataset's own too, with **Run Now** and **Remove**. To change a dataset's own schedule, open its **Schedules** on the **Main** tab again.
+**Settings** lists every schedule under **Schedules**, each dataset's own too, with **Run Now** and **Remove**. To change a dataset's own schedule, open its **Schedules** on the **Main** tab again. Its **Last Run** says when each schedule's last run started, and whether it worked, had a problem, was skipped, was held by an array check (a parity check, for one) or was stopped by an array stop. It is kept in memory, so after a restart it says **Not since the server started** until the next run.
 
 ## Snapshots
 
@@ -328,5 +328,6 @@ For an encrypted dataset, Replicate shows **Send**. It decides how a new copy is
 - The first run with a problem sends a notification.
 - After that, problems of its runs go to the log only, `/var/log/zfs.master.log`, until a run works again. **Run Now** notifies of each run.
 - The run that works again sends a notification that says so.
+- **Last Run** in Settings shows each schedule's last run since the server started, and how it ended. The log says why a run had a problem, was skipped or was held.
 - A run waits up to 55 minutes for another copy of the same dataset, made by hand or by another schedule, to finish. If it still can't start, it is skipped, and that counts as a problem.
 - If a schedule's run before is still going when its next run is due, that run is skipped and logged. Once the run before has gone on for an hour (snapshots) or a day (copies), a skip counts as a problem.
