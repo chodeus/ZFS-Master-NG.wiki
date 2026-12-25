@@ -75,10 +75,11 @@ Replicate shows one of these instead of its plan when it can't send the copy. A 
 
 **What it means:** ZFS adds to a copy only from a snapshot that the copy and this dataset both have. The copy's newest snapshot is not on this dataset any more, and neither is the bookmark ZFS Master NG keeps for it.
 
-**Why:** the copy was made by another tool, this dataset was made again, or that snapshot and its bookmark were deleted here.
+**Why:** the copy was made by another tool, this dataset was made again, that snapshot and its bookmark were deleted here, or this dataset was [switched to an older snapshot](Get-files-back#switch-to-a-snapshot).
 
 **What to do:**
 
+- *This dataset was switched to an older snapshot:* press **Switch Back** on its [set-aside dataset](#switched-away), on the **Main** tab. The next run then sends only the changes. If you press **Make Permanent** instead, the next scheduled run rolls the copy back when it can.
 - *The copy is on this server or a ZFS host:* tick **Replace a copy that no longer matches**. The copy is renamed (the new name is shown) and everything is sent again. Destroy the renamed copy when you no longer need it.
 - *The copy is on a server with ZFS Master NG:* type a new name under **Copy goes to**. Or destroy the copy on that server, then run Replicate again.
 
