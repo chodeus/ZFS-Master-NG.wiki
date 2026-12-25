@@ -4,7 +4,7 @@ Words used on this page:
 
 - **Snapshots Admin**: on the **Main** tab, the dataset's **Actions** menu, **Snapshots Admin**. It lists the dataset's snapshots. Each row has buttons: **Browse files in this snapshot**, **Preview**, **Switch**, **Roll back to this snapshot** and **Clone to a new dataset**.
 - **Copy**: a dataset that **Replication** or **Replicate** made, such as `backup/cache/appdata`. A copy is Read Only and not mounted, so nothing changes it between runs.
-- **Destructive Mode**: in **Settings**, **ZFS Master NG**. **Rename**, **Destroy** and **Edit Dataset** need it on.
+- **Destructive Mode**: in **Settings**, **ZFS Master NG**. **Rename**, **Destroy**, **Edit Dataset** and **Make Permanent** need it on.
 
 ## A file from a snapshot of the dataset
 
@@ -38,9 +38,10 @@ Each dataset has its own snapshots. If the files are in a dataset below this one
 
 - The dataset keeps its name and its settings, so containers find it where they did. It keeps its snapshots up to the one you switched to; the newer ones stay with what it held.
 - What it held is kept outside your shares, under `/mnt/zfsm-preview`. Schedules and **Replicate** repeats leave it alone ([why](Warnings#switched-away)).
-- Scheduled ZFS copies of each dataset switched wait until you switch back.
+- Scheduled ZFS copies of each dataset switched wait until you switch back or make the switch permanent.
 - To switch back, open the set-aside dataset's **Actions** menu on the **Main** tab and press **Switch Back**. The dataset gets back what it held before the switch. What it holds now is kept as a snapshot preview: press **Keep as Dataset** or **Discard Preview** on it, as above.
-- Neither needs **Destructive Mode**: they destroy no dataset or snapshot.
+- To keep the switch instead, turn on **Destructive Mode** and press **Make Permanent** in the same menu. It destroys the set-aside dataset, with the snapshots taken after the one you switched to, and can't be undone: the review lists all it destroys. Scheduled ZFS copies then carry on. A copy on this server or a ZFS host that got one of those snapshots may be rolled back at its next run, as the review says; one on a server with ZFS Master NG is rolled back there by hand ([how](Warnings#roll-a-copy-back-on-its-server)).
+- **Switch** and **Switch Back** don't need **Destructive Mode**: they destroy no dataset or snapshot.
 - A pool's own dataset, a volume, a locked or Read Only dataset, a preview, a dataset with its mountpoint set to `legacy` or `none`, or one already part of a switch can't be switched: the review says why.
 
 ## A whole dataset from its own snapshot

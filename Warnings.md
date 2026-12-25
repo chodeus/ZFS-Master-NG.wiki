@@ -18,7 +18,7 @@ Scheduled snapshots, scheduled copies and **Replicate** repeats skip these datas
 
 **Why it is skipped:** it is kept only so you can switch back. Scheduled snapshots and copies would take it as a new dataset, named for the day of the switch.
 
-**What to do:** nothing. To give the dataset back what it held, open this one's **Actions** menu on the **Main** tab and press **Switch Back**. Until then, the scheduled ZFS copies of the dataset switched wait too.
+**What to do:** nothing. To give the dataset back what it held, open this one's **Actions** menu on the **Main** tab and press **Switch Back**. To keep the switch instead, press **Make Permanent** there; it needs **Destructive Mode**. Until then, the scheduled ZFS copies of the dataset switched wait too.
 
 ### Read Only
 
@@ -108,7 +108,7 @@ Snapshots Admin marks the newest snapshot of a Read Only dataset, and asks befor
 
 ### Roll a copy back on its server
 
-**What it means:** this dataset was switched to an older snapshot, and the switch was made permanent. The snapshots taken after that one are gone from this dataset, but the copy still holds them. ZFS adds to a copy only when the copy's newest snapshot is on this dataset, so Replicate can't add to this copy.
+**What it means:** this dataset was switched to an older snapshot, and **Make Permanent** kept the switch. The snapshots taken after that one are gone from this dataset, but the copy still holds them. ZFS adds to a copy only when the copy's newest snapshot is on this dataset, so Replicate can't add to this copy.
 
 **Why:** the next run rolls back a copy on this server or on a ZFS host by itself. A server with ZFS Master NG lets a sender only add to its copies, so nothing sent from here can roll one back there.
 
