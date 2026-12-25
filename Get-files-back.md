@@ -26,7 +26,7 @@ Each dataset has its own snapshots. If the files are in a dataset below this one
 - While the preview is there, its snapshot stays: **Snapshots to keep** can't remove it.
 - When you are done, open the preview's **Actions** menu on the **Main** tab and press **Discard Preview**. It removes the preview, the previews of its child datasets made with it, and their snapshots. Anything changed in the preview is lost. It doesn't need **Destructive Mode**.
 - If a container still uses the preview, **Discard Preview** says which. Stop it, then press **Discard Preview** again.
-- To keep the preview instead, press **Keep as Dataset** in the same menu. The preview and everything below it become regular datasets, mounted where they are, so a container pointed at it keeps working. Schedules and **Replicate** then take them, and a first copy of them sends all of their data. The snapshot it was made from stays while it is there. To mount it somewhere else, turn on Destructive Mode and use **Edit Dataset**, **Mountpoint**.
+- To keep the preview instead, press **Keep as Dataset** in the same menu. The preview and everything below it become regular datasets, mounted where they are, so a container pointed at it keeps working. Schedules and **Replicate** then take them, and a first copy of them sends only the changes since that snapshot where the original's copy, on this server or a ZFS host, still has it. Else, and to another server with ZFS Master NG, it sends all of their data. The snapshot it was made from stays while it is there. To mount it somewhere else, turn on Destructive Mode and use **Edit Dataset**, **Mountpoint**.
 
 ## Switch to a snapshot
 
@@ -73,11 +73,7 @@ Use this when the dataset is gone, or none of its own snapshots is good.
 1. Stop the Docker containers and VMs that use the dataset.
 2. On the **Main** tab, open the copy's **Actions** menu and choose **Replicate**.
 3. Under **Snapshot**, choose the snapshot to bring back (not **Take one now**). Under **Server**, choose **This server**. Under **Copy goes to**, type the dataset's name if it is gone, such as `cache/appdata`. If it is still there, type a new name, such as `cache/appdata-restored`. Press **Replicate**.
-4. The new dataset is Read Only and not mounted, as every copy is. Turn **Destructive Mode** on, then on the new dataset choose **Actions**, **Edit Dataset**, **Read Only**, **Off**. Then open the terminal (the **>_** button in Unraid's top bar) and run these two lines, with the name you typed in step 3 in place of `cache/appdata-restored`:
-   ```
-   zfs set canmount=on cache/appdata-restored
-   zfs mount cache/appdata-restored
-   ```
+4. The new dataset is Read Only and not mounted, as every copy is. Turn **Destructive Mode** on, then on the new dataset choose **Actions**, **Edit Dataset**, **Read Only**, **Off**. Then **Actions**, **Edit Dataset**, **Can Mount**, **On**: that mounts it now, and at every start.
 5. Each dataset below it comes back on its own: do steps 2 to 4 for each one, into the new dataset, such as `cache/appdata-restored/plex`.
 6. Check the files, at `/mnt/cache/appdata-restored`.
 7. If the old dataset is still there, destroy it (**Actions**, **Destroy**). Then rename the new one to the old name (**Actions**, **Rename**: `cache/appdata`). The datasets below it move with it.
